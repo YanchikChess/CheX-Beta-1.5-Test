@@ -326,7 +326,6 @@ function saveProf(){
   try{localStorage.setItem('ch_u',uName);localStorage.setItem('ch_nicks',JSON.stringify(usedNicks))}catch(e){}
   updHdr();profM.style.display='none';
 }
-/* ---------- РАЗРЕШЕНИЕ НА ФОТО ---------- */
 function requestAvPerm(){
   let ok=false;
   try{ok=localStorage.getItem('ch_av_perm')==='1'}catch(e){}
@@ -339,7 +338,6 @@ function grantAvPerm(){
   avFileIn.value='';avFileIn.click();
 }
 function denyAvPerm(){avPermM.style.display='none'}
-/* ---------- РЕДАКТОР КАДРИРОВАНИЯ ---------- */
 let cropState={img:null,nw:0,nh:0,baseScale:1,scale:1,offX:0,offY:0,dragging:false,px:0,py:0,startX:0,startY:0};
 const STAGE=220;
 function openCrop(dataUrl){
@@ -415,7 +413,6 @@ function handleAvFile(file){
   reader.onload=e=>openCrop(e.target.result);
   reader.readAsDataURL(file);
 }
-/* -------------------------------------- */
 function setLng(l){lng=l;try{localStorage.setItem('ch_lng',lng)}catch(e){}updUI()}
 function updUI(){
   try{
@@ -677,9 +674,8 @@ function bot(){
   if(!ch)ch=ms[0];
   if(!stopT&&!end)execMove(ch.f,ch.t,ch.pr,0);
 }
-/* ---------- УГЛОВАЯ КНОПКА "ВЫЙТИ" ---------- */
 function onCornerExit(){
-  const inGame = gameView.style.display!=='none' && homeView.style.display==='none';
+  const inGame = (gameView.style.display!=='none' && gameView.style.display!=='');
   if(!inGame){exitSite();return}
   const isBotGame = (!mpMode && md>=0 && trIdx<0);
   const isOnline  = (mpMode===1);
