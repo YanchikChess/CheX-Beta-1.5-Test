@@ -91,6 +91,19 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#1e1e1e;color:#ff
 .av-del{background:#3a2626;border-color:#6b3a3a;color:#ff8a8a}
 .hdr-av{width:22px;height:22px;border-radius:50%;background:#222;border:1px solid #555;display:inline-flex;align-items:center;justify-content:center;font-size:12px;overflow:hidden;flex:0 0 auto;vertical-align:middle}
 .hdr-av img{width:100%;height:100%;object-fit:cover}
+/* --- редактор кадрирования --- */
+.crop-stage{position:relative;width:220px;height:220px;margin:0 auto;background:#000;border-radius:12px;overflow:hidden;touch-action:none;cursor:grab}
+.crop-stage.dragging{cursor:grabbing}
+.crop-stage img{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.crop-mask{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;border-radius:12px;
+  background:radial-gradient(circle at center, rgba(0,0,0,0) 0, rgba(0,0,0,0) 100px, rgba(0,0,0,.66) 101px);
+  box-shadow:inset 0 0 0 100px rgba(0,0,0,0);}
+.crop-ring{position:absolute;left:50%;top:50%;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;border:2px solid rgba(255,255,255,.85);pointer-events:none;box-shadow:0 0 0 9999px rgba(0,0,0,.5) inset}
+.crop-controls{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.crop-controls .row{display:flex;align-items:center;gap:8px;font-size:11px;color:#bbb}
+.crop-controls input[type=range]{flex:1;accent-color:#81b64c}
+.crop-actions{display:flex;gap:8px;justify-content:center;margin-top:8px}
+.crop-actions .rb{flex:1}
 </style>
 </head>
 <body>
@@ -215,6 +228,20 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#1e1e1e;color:#ff
   <div id="anGrid" class="an-grid"></div>
   <div style="display:flex;gap:6px;justify-content:center;margin-top:8px"><button id="endRstBtn" class="rb">🔄 Реванш</button><button id="endHomeBtn" class="rb hm-b">🏠 Меню</button></div>
 </div></div>
+<div id="avCropM" class="md"><div class="mb" style="width:270px">
+  <div id="avCropTitle" style="font-weight:bold;font-size:14px;margin-bottom:8px">Кадрирование</div>
+  <div id="cropStage" class="crop-stage">
+    <img id="cropImg" alt="">
+    <div class="crop-ring"></div>
+  </div>
+  <div class="crop-controls">
+    <div class="row"><span>Zoom</span><input id="cropZoom" type="range" min="1" max="3" step="0.05" value="1"><span id="cropZoomVal">1.00</span></div>
+  </div>
+  <div class="crop-actions">
+    <button id="cropCancelBtn" class="rb">Отмена</button>
+    <button id="cropApplyBtn" class="rb hm-b">Применить</button>
+  </div>
+</div></div>
 <script>
 function gid(id){return document.getElementById(id)}
 const b=gid('b'),st=gid('st'),mn=gid('mn'),pm=gid('pm'),pg=gid('pg'),eg=gid('eg'),sfArr=gid('sfArr'),abM=gid('abM'),fnM=gid('fnM'),stM=gid('stM'),profM=gid('profM'),endM=gid('endM'),drawM=gid('drawM'),pNameIn=gid('pNameIn'),pErr=gid('pErr'),sugMail=gid('sugMail');
@@ -222,13 +249,14 @@ const homeView=gid('homeView'),gameView=gid('gameView'),playBtn=gid('playBtn'),s
 const hdrBox=gid('hdrBox'),clBox=gid('clBox'),trEg=gid('trEg'),trStep1=gid('trStep1'),trStep2=gid('trStep2'),mpStep=gid('mpStep'),mpHostBox=gid('mpHostBox'),mpCodeOut=gid('mpCodeOut'),mpCodeIn=gid('mpCodeIn'),mpErr=gid('mpErr');
 const cTop=gid('cTop'),cBot=gid('cBot'),capTop=gid('capTop'),capBot=gid('capBot'),evFill=gid('evFill'),evTop=gid('evTop'),evBot=gid('evBot');
 const avBig=gid('avBig'),avPickBtn=gid('avPickBtn'),avFileIn=gid('avFileIn'),avDelBtn=gid('avDelBtn');
+const avCropM=gid('avCropM'),cropStage=gid('cropStage'),cropImg=gid('cropImg'),cropZoom=gid('cropZoom'),cropZoomVal=gid('cropZoomVal'),cropCancelBtn=gid('cropCancelBtn'),cropApplyBtn=gid('cropApplyBtn');
 const stdStart='rnbqkbnrpppppppp................................PPPPPPPPRNBQKBNR';
 const trBoards=['....k...................................Q.......K...............','....k...................................R.......K...............','....k...........................B..B............K...............','....k...........................R..R............K...............','....k...........................NB..............K...............','....k...................P...........K...........................','.......k........................P...............K...............','....k...........ppp.............PPP.............K...............','....k............P..............K...............................','....k.......p.......p...P.......P...............K...............','....k...........r.......P...........K...................R.......','....k...R...P.......................................K.......r...','....k..r................P...........K...................R.......','.......k........Q...............................p.......K.......','.......k...............................P.......BK...............','....k...................................N.......p.......K.......'];
 const THEMES=[['#ebecd0','#739552'],['#dee3e6','#8ca2ad'],['#f0d9b5','#b58863'],['#4b4847','#2b2928']];
 const L={
-  ru:{exit:'✕ Выйти',hint:'💡 Подсказка',thT:'🎨 Тема доски',ths:['🌿 Классика','🌊 Синяя','🪵 Дерево','🌑 Тёмная'],mpTm:'Контроль времени',undo:'↩️ Отменить',draw:'🤝 Ничья',res:'🏳️ Сдаться',drawQ:'Соперник предлагает ничью',drawY:'Принять',drawN:'Отклонить',drawSent:'Предложение ничьей отправлено...',drawDecl:'Соперник отклонил ничью',drawAg:'НИЧЬЯ по соглашению!',resYou:'Вы сдались. Победа соперника',resOpp:'Соперник сдался! Вы победили!',chatPh:'Сообщение...',mpBtn:'🌐 Играть с другом (Онлайн)',mpT:'Онлайн-игра с другом',mpCr:'Создать комнату (Белые)',mpSh:'Отправь этот код другу:',mpCp:'Скопировать код',mpCopied:'Скопировано!',mpWt:'Ожидание подключения друга...',mpPh:'Введите код друга',mpJn:'Подключиться (Чёрные)',mpConn:'Подключение...',mpDisc:'Друг отключился',mpErrC:'Введите код комнаты!',oppTurn:'Ход соперника',bTurn:'Ваш ход (Чёрные)',play:'▶ Играть',home:'🏠 На главный экран',pickBT:'Выберите бота и время',profBtn:'👤 Профиль и статистика ELO',profT:'👤 Профиль Chex',profPh:'Введите ваше имя',save:'Сохранить имя',nickTaken:'Этот никнейм уже занят другим игроком!',sugL:'Если вы хотите предложить новые эндшпили пишите сюда',sugM:'Вот моя почта: yanagish109@gmail.com',trSoon:'в будущем будет ещё что нибудь',stT:'Настройки',cls:'Закрыть',prT:'Практика и режимы',trGo:'Тренировка',trSub:'Эндшпиль против Stockfish',secElo:'Сложность соперника (ELO)',secs:['Маты','Пешечные эндшпили','Ладейные эндшпили','Ферзевые и легкие фигуры'],trI:['♛ Мат ферзем и королем','♜ Мат ладьей и королем','♝ Мат двумя слонами','♜♜ Линейный мат (2 ладьи)','♞♝ Мат конем и слоном','♟ Ключевые поля (оппозиция)','♟ Правило квадрата','♟ Пешечный прорыв (3 на 3)','♟ Пешка на 6-й горизонтали','♟ Защищенная проходная','♜ Позиция Филидора','♜ Позиция Лусены (мост)','♜ Ладья сзади проходной','♛ Ферзь против пешки на 7-й','♝ Слон и пешка (не тот угол)','♞ Конь против пешки'],trN:['Мат ферзем и королем','Мат ладьей и королем','Мат двумя слонами','Линейный мат (2 ладьи)','Мат конем и слоном','Ключевые поля (оппозиция)','Правило квадрата','Пешечный прорыв (3 на 3)','Пешка на 6-й горизонтали','Защищенная проходная','Позиция Филидора','Позиция Лусены','Ладья сзади проходной','Ферзь против пешки на 7-й','Слон и пешка','Конь против пешки'],abT:'О проекте Chex ♟️',ab1:'Весь код, логику и шахматный движок для сайта <b>Chex</b> написал <b>ИИ-помощник</b> — именно благодаря ему работает эта игра.',ab2:'А <b>я</b> — хост, автор идей и главный бета-тестировщик этого проекта.',ab3:'Первым игроком был <b>Тагир</b> — он протестировал нашу игру и сказал, что хорошая игра! Передаю всем, кто это видит, огромный привет! :)',pmT:'Выберите фигуру',topSt:'⚙️ Настройки',topTr:'Тренировка, Практика и т.д.',topAb:'Подробности об этом проекте',botSw:'Настройки: Бот и Время ▼',tmB:['Рапид 10м','Рапид 30м','Блиц 5м','Блиц 3м','Пуля 1м'],tns:['Рапид','Рапид','Блиц','Блиц','Пуля'],you:'Вы',friend:'Друг',rst:'Заново',self:'Сам',selfLong:'Сам с собой',trLbl:'Тренировка',wTurn:'Ваш ход (Белые)',trW:'Тренировка: Ход белых',trB:'Тренировка: Ход черных',drawMat:'НИЧЬЯ! Недостаточно материала',pat:'ПАТ! Ничья',matB:'МАТ! Победили черные',matW:'МАТ! Победили белые',matWin:'МАТ! Вы победили!',matLose:'МАТ! Победил ',chkW:'ШАХ белым!',chkB:'ШАХ черным!',chkYou:'ВАМ ШАХ!',chk:'Шах!',tWin:'ВРЕМЯ! Вы победили!',tLose:'ВРЕМЯ! Победил ',think:' думает...',winTit:'Выиграл!',loseTit:'Проиграл',drawTit:'Ничья!',byMat:'Матом',byTime:'По времени',byRes:'Сдача партии',byDraw:'Пат / Соглашение / Материал',anTit:'📊 Разбор партии',acc:'Точность',bestM:'Лучшие ходы',mistM:'Ошибки',blunM:'Зевки',calibr:'Калибровка',statH:'Сыграй минимум 3 партии в режиме, чтобы открыть ELO',ranks:['Новичок Chex','Ученик тактики','Клубный боец','Мастер Chex','Гроссмейстер Chex'],botNames:['','Данил','Ян','Очень умный'],avPick:'📷 Загрузить фото'},
-  en:{exit:'✕ Exit',hint:'💡 Hint',thT:'🎨 Board Theme',ths:['🌿 Classic','🌊 Blue','🪵 Wood','🌑 Dark'],mpTm:'Time Control',undo:'↩️ Undo',draw:'🤝 Draw',res:'🏳️ Resign',drawQ:'Opponent offers a draw',drawY:'Accept',drawN:'Decline',drawSent:'Draw offer sent...',drawDecl:'Draw offer declined',drawAg:'DRAW by agreement!',resYou:'You resigned. Opponent wins',resOpp:'Opponent resigned! You win!',chatPh:'Message...',mpBtn:'🌐 Play with Friend (Online)',mpT:'Online Game with Friend',mpCr:'Create Room (White)',mpSh:'Send this code to your friend:',mpCp:'Copy Code',mpCopied:'Copied!',mpWt:'Waiting for friend to join...',mpPh:'Enter friend code',mpJn:'Join Room (Black)',mpConn:'Connecting...',mpDisc:'Friend disconnected',mpErrC:'Enter room code!',oppTurn:'Opponent turn',bTurn:'Your turn (Black)',play:'▶ Play',home:'🏠 Main Menu',pickBT:'Choose bot and time',profBtn:'👤 Profile & ELO Stats',profT:'👤 Chex Profile',profPh:'Enter your name',save:'Save Name',nickTaken:'This nickname is already taken!',sugL:'Suggest new endgames here',sugM:'Email: yanagish109@gmail.com',trSoon:'more features coming soon',stT:'Settings',cls:'Close',prT:'Practice & Modes',trGo:'Training',trSub:'Endgame vs Stockfish',secElo:'Opponent ELO',secs:['Checkmates','Pawn Endgames','Rook Endgames','Queen & Minor'],trI:['♛ Queen & King Mate','♜ Rook & King Mate','♝ Two Bishops Mate','♜♜ Two Rooks Mate','♞♝ Knight & Bishop Mate','♟ Key Squares','♟ Rule of the Square','♟ Pawn Breakthrough','♟ Pawn on 6th Rank','♟ Protected Passed Pawn','♜ Philidor Position','♜ Lucena Position','♜ Rook Behind Pawn','♛ Queen vs 7th Pawn','♝ Bishop & Wrong Pawn','♞ Knight vs Pawn'],trN:['Queen & King Mate','Rook & King Mate','Two Bishops Mate','Two Rooks Mate','Knight & Bishop Mate','Key Squares','Rule of the Square','Pawn Breakthrough','Pawn on 6th Rank','Protected Passed Pawn','Philidor Position','Lucena Position','Rook Behind Pawn','Queen vs 7th Pawn','Bishop & Wrong Pawn','Knight vs Pawn'],abT:'About Chex ♟️',ab1:'All code, logic and chess engine for <b>Chex</b> were written by an <b>AI Assistant</b>.',ab2:'And <b>I</b> am the host, creator of ideas and lead beta tester.',ab3:'The first player was <b>Tagir</b> — he tested the game and said it is great! Big hello to everyone reading this! :)',pmT:'Choose piece',topSt:'⚙️ Settings',topTr:'Training, Practice & more',topAb:'Details about this project',botSw:'Settings: Bot & Time ▼',tmB:['Rapid 10m','Rapid 30m','Blitz 5m','Blitz 3m','Bullet 1m'],tns:['Rapid','Rapid','Blitz','Blitz','Bullet'],you:'You',friend:'Friend',rst:'Restart',self:'Self',selfLong:'Solo Practice',trLbl:'Training',wTurn:'Your turn (White)',trW:'Training: White turn',trB:'Training: Black turn',drawMat:'DRAW! Insufficient material',pat:'STALEMATE! Draw',matB:'CHECKMATE! Black wins',matW:'CHECKMATE! White wins',matWin:'CHECKMATE! You win!',matLose:'CHECKMATE! Winner: ',chkW:'CHECK to White!',chkB:'CHECK to Black!',chkYou:'YOU ARE IN CHECK!',chk:'Check!',tWin:'TIME! You win!',tLose:'TIME! Winner: ',think:' thinking...',winTit:'You Won!',loseTit:'You Lost',drawTit:'Draw!',byMat:'By Checkmate',byTime:'On Time',byRes:'Resignation',byDraw:'Stalemate / Draw',anTit:'📊 Game Review',acc:'Accuracy',bestM:'Best Moves',mistM:'Mistakes',blunM:'Blunders',calibr:'Calibrating',statH:'Play at least 3 games in a mode to unlock ELO',ranks:['Chex Novice','Tactics Student','Club Fighter','Chex Master','Chex Grandmaster'],botNames:['','Danil','Yan','Very Smart'],avPick:'📷 Upload Photo'},
-  es:{exit:'✕ Salir',hint:'💡 Pista',thT:'🎨 Tema del tablero',ths:['🌿 Clásico','🌊 Azul','🪵 Madera','🌑 Oscuro'],mpTm:'Control de tiempo',undo:'↩️ Deshacer',draw:'🤝 Tablas',res:'🏳️ Rendirse',drawQ:'El rival ofrece tablas',drawY:'Aceptar',drawN:'Rechazar',drawSent:'Oferta de tablas enviada...',drawDecl:'Oferta de tablas rechazada',drawAg:'¡TABLAS por acuerdo!',resYou:'Te rendiste. Gana el rival',resOpp:'¡El rival se rindió! ¡Ganaste!',chatPh:'Mensaje...',mpBtn:'🌐 Jugar con amigo (Online)',mpT:'Partida online con amigo',mpCr:'Crear sala (Blancas)',mpSh:'Envía este código a tu amigo:',mpCp:'Copiar código',mpCopied:'¡Copiado!',mpWt:'Esperando a tu amigo...',mpPh:'Código de amigo',mpJn:'Unirse (Negras)',mpConn:'Conectando...',mpDisc:'Amigo desconectado',mpErrC:'¡Ingresa el código!',oppTurn:'Turno del rival',bTurn:'Tu turno (Negras)',play:'▶ Jugar',home:'🏠 Menú principal',pickBT:'Elige bot y tiempo',profBtn:'👤 Perfil y estadísticas ELO',profT:'👤 Perfil Chex',profPh:'Ingresa tu nombre',save:'Guardar nombre',nickTaken:'¡Este nombre ya está en uso!',sugL:'Sugiere nuevos finales aquí',sugM:'Correo: yanagish109@gmail.com',trSoon:'pronto habrá más funciones',stT:'Ajustes',cls:'Cerrar',prT:'Práctica y modos',trGo:'Entrenamiento',trSub:'Finales contra Stockfish',secElo:'Dificultad (ELO)',secs:['Mates','Finales de peones','Finales de torres','Dama y piezas menores'],trI:['♛ Mate de dama y rey','♜ Mate de torre y rey','♝ Mate de dos alfiles','♜♜ Mate con dos torres','♞♝ Mate de caballo y alfil','♟ Casillas clave','♟ Regla del cuadrado','♟ Ruptura de peones','♟ Peón en 6ª fila','♟ Peón pasado protegido','♜ Posición Philidor','♜ Posición Lucena','♜ Torre detrás del peón','♛ Dama contra peón en 7ª','♝ Alfil y peón erróneo','♞ Caballo contra peón'],trN:['Mate de dama y rey','Mate de torre y rey','Mate de dos alfiles','Mate con dos torres','Mate de caballo y alfil','Casillas clave','Regla del cuadrado','Ruptura de peones','Peón en 6ª fila','Peón pasado protegido','Posición Philidor','Posición Lucena','Torre detrás del peón','Dama contra peón en 7ª','Alfil y peón','Caballo contra peón'],abT:'Sobre Chex ♟️',ab1:'Todo el código y motor de <b>Chex</b> fueron escritos por un <b>Asistente de IA</b>.',ab2:'Y <b>yo</b> soy el anfitrión, autor de ideas y tester principal.',ab3:'El primer jugador fue <b>Tagir</b> — ¡probó el juego y dijo que es genial! ¡Un gran saludo a todos! :)',pmT:'Elige pieza',topSt:'⚙️ Ajustes',topTr:'Entrenamiento y Práctica',topAb:'Detalles del proyecto',botSw:'Ajustes: Bot y Tiempo ▼',tmB:['Rápida 10m','Rápida 30m','Blitz 5m','Blitz 3m','Bala 1m'],tns:['Rápida','Rápida','Blitz','Blitz','Bala'],you:'Tú',friend:'Amigo',rst:'Reiniciar',self:'Solo',selfLong:'Práctica solo',trLbl:'Entrenamiento',wTurn:'Tu turno (Blancas)',trW:'Entrenamiento: Blancas',trB:'Entrenamiento: Negras',drawMat:'¡TABLAS! Material insuficiente',pat:'¡AHOGADO! Tablas',matB:'¡JAQUE MATE! Ganan negras',matW:'¡JAQUE MATE! Ganan blancas',matWin:'¡JAQUE MATE! ¡Ganaste!',matLose:'¡JAQUE MATE! Ganó ',chkW:'¡JAQUE a blancas!',chkB:'¡JAQUE a negras!',chkYou:'¡ESTÁS EN JAQUE!',chk:'¡Jaque!',tWin:'¡TIEMPO! ¡Ganaste!',tLose:'¡TIEMPO! Ganó ',think:' pensando...',winTit:'¡Ganaste!',loseTit:'Perdiste',drawTit:'¡Tablas!',byMat:'Por jaque mate',byTime:'Por tiempo',byRes:'Rendición',byDraw:'Ahogado / Tablas',anTit:'📊 Análisis',acc:'Precisión',bestM:'Mejores',mistM:'Errores',blunM:'Graves',calibr:'Calibrando',statH:'Juega al menos 3 partidas para ver tu ELO',ranks:['Novato Chex','Estudiante','Jugador de club','Maestro Chex','Gran Maestro Chex'],botNames:['','Danil','Yan','Muy Inteligente'],avPick:'📷 Subir foto'}
+  ru:{exit:'✕ Выйти',hint:'💡 Подсказка',thT:'🎨 Тема доски',ths:['🌿 Классика','🌊 Синяя','🪵 Дерево','🌑 Тёмная'],mpTm:'Контроль времени',undo:'↩️ Отменить',draw:'🤝 Ничья',res:'🏳️ Сдаться',drawQ:'Соперник предлагает ничью',drawY:'Принять',drawN:'Отклонить',drawSent:'Предложение ничьей отправлено...',drawDecl:'Соперник отклонил ничью',drawAg:'НИЧЬЯ по соглашению!',resYou:'Вы сдались. Победа соперника',resOpp:'Соперник сдался! Вы победили!',chatPh:'Сообщение...',mpBtn:'🌐 Играть с другом (Онлайн)',mpT:'Онлайн-игра с другом',mpCr:'Создать комнату (Белые)',mpSh:'Отправь этот код другу:',mpCp:'Скопировать код',mpCopied:'Скопировано!',mpWt:'Ожидание подключения друга...',mpPh:'Введите код друга',mpJn:'Подключиться (Чёрные)',mpConn:'Подключение...',mpDisc:'Друг отключился',mpErrC:'Введите код комнаты!',oppTurn:'Ход соперника',bTurn:'Ваш ход (Чёрные)',play:'▶ Играть',home:'🏠 На главный экран',pickBT:'Выберите бота и время',profBtn:'👤 Профиль и статистика ELO',profT:'👤 Профиль Chex',profPh:'Введите ваше имя',save:'Сохранить имя',nickTaken:'Этот никнейм уже занят другим игроком!',sugL:'Если вы хотите предложить новые эндшпили пишите сюда',sugM:'Вот моя почта: yanagish109@gmail.com',trSoon:'в будущем будет ещё что нибудь',stT:'Настройки',cls:'Закрыть',prT:'Практика и режимы',trGo:'Тренировка',trSub:'Эндшпиль против Stockfish',secElo:'Сложность соперника (ELO)',secs:['Маты','Пешечные эндшпили','Ладейные эндшпили','Ферзевые и легкие фигуры'],trI:['♛ Мат ферзем и королем','♜ Мат ладьей и королем','♝ Мат двумя слонами','♜♜ Линейный мат (2 ладьи)','♞♝ Мат конем и слоном','♟ Ключевые поля (оппозиция)','♟ Правило квадрата','♟ Пешечный прорыв (3 на 3)','♟ Пешка на 6-й горизонтали','♟ Защищенная проходная','♜ Позиция Филидора','♜ Позиция Лусены (мост)','♜ Ладья сзади проходной','♛ Ферзь против пешки на 7-й','♝ Слон и пешка (не тот угол)','♞ Конь против пешки'],trN:['Мат ферзем и королем','Мат ладьей и королем','Мат двумя слонами','Линейный мат (2 ладьи)','Мат конем и слоном','Ключевые поля (оппозиция)','Правило квадрата','Пешечный прорыв (3 на 3)','Пешка на 6-й горизонтали','Защищенная проходная','Позиция Филидора','Позиция Лусены','Ладья сзади проходной','Ферзь против пешки на 7-й','Слон и пешка','Конь против пешки'],abT:'О проекте Chex ♟️',ab1:'Весь код, логику и шахматный движок для сайта <b>Chex</b> написал <b>ИИ-помощник</b> — именно благодаря ему работает эта игра.',ab2:'А <b>я</b> — хост, автор идей и главный бета-тестировщик этого проекта.',ab3:'Первым игроком был <b>Тагир</b> — он протестировал нашу игру и сказал, что хорошая игра! Передаю всем, кто это видит, огромный привет! :)',pmT:'Выберите фигуру',topSt:'⚙️ Настройки',topTr:'Тренировка, Практика и т.д.',topAb:'Подробности об этом проекте',botSw:'Настройки: Бот и Время ▼',tmB:['Рапид 10м','Рапид 30м','Блиц 5м','Блиц 3м','Пуля 1м'],tns:['Рапид','Рапид','Блиц','Блиц','Пуля'],you:'Вы',friend:'Друг',rst:'Заново',self:'Сам',selfLong:'Сам с собой',trLbl:'Тренировка',wTurn:'Ваш ход (Белые)',trW:'Тренировка: Ход белых',trB:'Тренировка: Ход черных',drawMat:'НИЧЬЯ! Недостаточно материала',pat:'ПАТ! Ничья',matB:'МАТ! Победили черные',matW:'МАТ! Победили белые',matWin:'МАТ! Вы победили!',matLose:'МАТ! Победил ',chkW:'ШАХ белым!',chkB:'ШАХ черным!',chkYou:'ВАМ ШАХ!',chk:'Шах!',tWin:'ВРЕМЯ! Вы победили!',tLose:'ВРЕМЯ! Победил ',think:' думает...',winTit:'Выиграл!',loseTit:'Проиграл',drawTit:'Ничья!',byMat:'Матом',byTime:'По времени',byRes:'Сдача партии',byDraw:'Пат / Соглашение / Материал',anTit:'📊 Разбор партии',acc:'Точность',bestM:'Лучшие ходы',mistM:'Ошибки',blunM:'Зевки',calibr:'Калибровка',statH:'Сыграй минимум 3 партии в режиме, чтобы открыть ELO',ranks:['Новичок Chex','Ученик тактики','Клубный боец','Мастер Chex','Гроссмейстер Chex'],botNames:['','Данил','Ян','Очень умный'],avPick:'📷 Загрузить фото',cropT:'Кадрирование',cropApply:'Применить',cropCancel:'Отмена'},
+  en:{exit:'✕ Exit',hint:'💡 Hint',thT:'🎨 Board Theme',ths:['🌿 Classic','🌊 Blue','🪵 Wood','🌑 Dark'],mpTm:'Time Control',undo:'↩️ Undo',draw:'🤝 Draw',res:'🏳️ Resign',drawQ:'Opponent offers a draw',drawY:'Accept',drawN:'Decline',drawSent:'Draw offer sent...',drawDecl:'Draw offer declined',drawAg:'DRAW by agreement!',resYou:'You resigned. Opponent wins',resOpp:'Opponent resigned! You win!',chatPh:'Message...',mpBtn:'🌐 Play with Friend (Online)',mpT:'Online Game with Friend',mpCr:'Create Room (White)',mpSh:'Send this code to your friend:',mpCp:'Copy Code',mpCopied:'Copied!',mpWt:'Waiting for friend to join...',mpPh:'Enter friend code',mpJn:'Join Room (Black)',mpConn:'Connecting...',mpDisc:'Friend disconnected',mpErrC:'Enter room code!',oppTurn:'Opponent turn',bTurn:'Your turn (Black)',play:'▶ Play',home:'🏠 Main Menu',pickBT:'Choose bot and time',profBtn:'👤 Profile & ELO Stats',profT:'👤 Chex Profile',profPh:'Enter your name',save:'Save Name',nickTaken:'This nickname is already taken!',sugL:'Suggest new endgames here',sugM:'Email: yanagish109@gmail.com',trSoon:'more features coming soon',stT:'Settings',cls:'Close',prT:'Practice & Modes',trGo:'Training',trSub:'Endgame vs Stockfish',secElo:'Opponent ELO',secs:['Checkmates','Pawn Endgames','Rook Endgames','Queen & Minor'],trI:['♛ Queen & King Mate','♜ Rook & King Mate','♝ Two Bishops Mate','♜♜ Two Rooks Mate','♞♝ Knight & Bishop Mate','♟ Key Squares','♟ Rule of the Square','♟ Pawn Breakthrough','♟ Pawn on 6th Rank','♟ Protected Passed Pawn','♜ Philidor Position','♜ Lucena Position','♜ Rook Behind Pawn','♛ Queen vs 7th Pawn','♝ Bishop & Wrong Pawn','♞ Knight vs Pawn'],trN:['Queen & King Mate','Rook & King Mate','Two Bishops Mate','Two Rooks Mate','Knight & Bishop Mate','Key Squares','Rule of the Square','Pawn Breakthrough','Pawn on 6th Rank','Protected Passed Pawn','Philidor Position','Lucena Position','Rook Behind Pawn','Queen vs 7th Pawn','Bishop & Wrong Pawn','Knight vs Pawn'],abT:'About Chex ♟️',ab1:'All code, logic and chess engine for <b>Chex</b> were written by an <b>AI Assistant</b>.',ab2:'And <b>I</b> am the host, creator of ideas and lead beta tester.',ab3:'The first player was <b>Tagir</b> — he tested the game and said it is great! Big hello to everyone reading this! :)',pmT:'Choose piece',topSt:'⚙️ Settings',topTr:'Training, Practice & more',topAb:'Details about this project',botSw:'Settings: Bot & Time ▼',tmB:['Rapid 10m','Rapid 30m','Blitz 5m','Blitz 3m','Bullet 1m'],tns:['Rapid','Rapid','Blitz','Blitz','Bullet'],you:'You',friend:'Friend',rst:'Restart',self:'Self',selfLong:'Solo Practice',trLbl:'Training',wTurn:'Your turn (White)',trW:'Training: White turn',trB:'Training: Black turn',drawMat:'DRAW! Insufficient material',pat:'STALEMATE! Draw',matB:'CHECKMATE! Black wins',matW:'CHECKMATE! White wins',matWin:'CHECKMATE! You win!',matLose:'CHECKMATE! Winner: ',chkW:'CHECK to White!',chkB:'CHECK to Black!',chkYou:'YOU ARE IN CHECK!',chk:'Check!',tWin:'TIME! You win!',tLose:'TIME! Winner: ',think:' thinking...',winTit:'You Won!',loseTit:'You Lost',drawTit:'Draw!',byMat:'By Checkmate',byTime:'On Time',byRes:'Resignation',byDraw:'Stalemate / Draw',anTit:'📊 Game Review',acc:'Accuracy',bestM:'Best Moves',mistM:'Mistakes',blunM:'Blunders',calibr:'Calibrating',statH:'Play at least 3 games in a mode to unlock ELO',ranks:['Chex Novice','Tactics Student','Club Fighter','Chex Master','Chex Grandmaster'],botNames:['','Danil','Yan','Very Smart'],avPick:'📷 Upload Photo',cropT:'Crop Photo',cropApply:'Apply',cropCancel:'Cancel'},
+  es:{exit:'✕ Salir',hint:'💡 Pista',thT:'🎨 Tema del tablero',ths:['🌿 Clásico','🌊 Azul','🪵 Madera','🌑 Oscuro'],mpTm:'Control de tiempo',undo:'↩️ Deshacer',draw:'🤝 Tablas',res:'🏳️ Rendirse',drawQ:'El rival ofrece tablas',drawY:'Aceptar',drawN:'Rechazar',drawSent:'Oferta de tablas enviada...',drawDecl:'Oferta de tablas rechazada',drawAg:'¡TABLAS por acuerdo!',resYou:'Te rendiste. Gana el rival',resOpp:'¡El rival se rindió! ¡Ganaste!',chatPh:'Mensaje...',mpBtn:'🌐 Jugar con amigo (Online)',mpT:'Partida online con amigo',mpCr:'Crear sala (Blancas)',mpSh:'Envía este código a tu amigo:',mpCp:'Copiar código',mpCopied:'¡Copiado!',mpWt:'Esperando a tu amigo...',mpPh:'Código de amigo',mpJn:'Unirse (Negras)',mpConn:'Conectando...',mpDisc:'Amigo desconectado',mpErrC:'¡Ingresa el código!',oppTurn:'Turno del rival',bTurn:'Tu turno (Negras)',play:'▶ Jugar',home:'🏠 Menú principal',pickBT:'Elige bot y tiempo',profBtn:'👤 Perfil y estadísticas ELO',profT:'👤 Perfil Chex',profPh:'Ingresa tu nombre',save:'Guardar nombre',nickTaken:'¡Este nombre ya está en uso!',sugL:'Sugiere nuevos finales aquí',sugM:'Correo: yanagish109@gmail.com',trSoon:'pronto habrá más funciones',stT:'Ajustes',cls:'Cerrar',prT:'Práctica y modos',trGo:'Entrenamiento',trSub:'Finales contra Stockfish',secElo:'Dificultad (ELO)',secs:['Mates','Finales de peones','Finales de torres','Dama y piezas menores'],trI:['♛ Mate de dama y rey','♜ Mate de torre y rey','♝ Mate de dos alfiles','♜♜ Mate con dos torres','♞♝ Mate de caballo y alfil','♟ Casillas clave','♟ Regla del cuadrado','♟ Ruptura de peones','♟ Peón en 6ª fila','♟ Peón pasado protegido','♜ Posición Philidor','♜ Posición Lucena','♜ Torre detrás del peón','♛ Dama contra peón en 7ª','♝ Alfil y peón erróneo','♞ Caballo contra peón'],trN:['Mate de dama y rey','Mate de torre y rey','Mate de dos alfiles','Mate con dos torres','Mate de caballo y alfil','Casillas clave','Regla del cuadrado','Ruptura de peones','Peón en 6ª fila','Peón pasado protegido','Posición Philidor','Posición Lucena','Torre detrás del peón','Dama contra peón en 7ª','Alfil y peón','Caballo contra peón'],abT:'Sobre Chex ♟️',ab1:'Todo el código y motor de <b>Chex</b> fueron escritos por un <b>Asistente de IA</b>.',ab2:'Y <b>yo</b> soy el anfitrión, autor de ideas y tester principal.',ab3:'El primer jugador fue <b>Tagir</b> — ¡probó el juego y dijo que es genial! ¡Un gran saludo a todos! :)',pmT:'Elige pieza',topSt:'⚙️ Ajustes',topTr:'Entrenamiento y Práctica',topAb:'Detalles del proyecto',botSw:'Ajustes: Bot y Tiempo ▼',tmB:['Rápida 10m','Rápida 30m','Blitz 5m','Blitz 3m','Bala 1m'],tns:['Rápida','Rápida','Blitz','Blitz','Bala'],you:'Tú',friend:'Amigo',rst:'Reiniciar',self:'Solo',selfLong:'Práctica solo',trLbl:'Entrenamiento',wTurn:'Tu turno (Blancas)',trW:'Entrenamiento: Blancas',trB:'Entrenamiento: Negras',drawMat:'¡TABLAS! Material insuficiente',pat:'¡AHOGADO! Tablas',matB:'¡JAQUE MATE! Ganan negras',matW:'¡JAQUE MATE! Ganan blancas',matWin:'¡JAQUE MATE! ¡Ganaste!',matLose:'¡JAQUE MATE! Ganó ',chkW:'¡JAQUE a blancas!',chkB:'¡JAQUE a negras!',chkYou:'¡ESTÁS EN JAQUE!',chk:'¡Jaque!',tWin:'¡TIEMPO! ¡Ganaste!',tLose:'¡TIEMPO! Ganó ',think:' pensando...',winTit:'¡Ganaste!',loseTit:'Perdiste',drawTit:'¡Tablas!',byMat:'Por jaque mate',byTime:'Por tiempo',byRes:'Rendición',byDraw:'Ahogado / Tablas',anTit:'📊 Análisis',acc:'Precisión',bestM:'Mejores',mistM:'Errores',blunM:'Graves',calibr:'Calibrando',statH:'Juega al menos 3 partidas para ver tu ELO',ranks:['Novato Chex','Estudiante','Jugador de club','Maestro Chex','Gran Maestro Chex'],botNames:['','Danil','Yan','Muy Inteligente'],avPick:'📷 Subir foto',cropT:'Recortar foto',cropApply:'Aplicar',cropCancel:'Cancelar'}
 };
 function fillEvalGrids(){
   eg.innerHTML='';
@@ -270,7 +298,7 @@ const SVGS={P:'<path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 1
 function svg(p){if(p==='.')return'';const w=wS.includes(p),f=w?'#fff':'#1a1a1a',s=w?'#1a1a1a':'#fff';return`<svg viewBox="0 0 45 45" fill="${f}" stroke="${s}" stroke-width="1.6" stroke-linejoin="round">${SVGS[p.toUpperCase()]}</svg>`}
 function fit(){const s=Math.min(Math.floor((window.innerWidth-34)/8),Math.floor((window.innerHeight-235)/8),50);sqSz=Math.max(30,s);document.documentElement.style.setProperty('--sq',sqSz+'px')}
 window.addEventListener('resize',fit);
-function avImg(data,size){return data?`<img src="${data}" alt="">`:'♟️'}
+function avImg(data){return data?`<img src="${data}" alt="">`:'♟️'}
 function renderAvBig(){avBig.innerHTML=avImg(pendingAv!==null?pendingAv:uAv)}
 function renderHdrAv(data){return `<span class="hdr-av">${avImg(data)}</span>`}
 function openSet(){stM.style.display='flex'}
@@ -293,23 +321,85 @@ function saveProf(){
   try{localStorage.setItem('ch_u',uName);localStorage.setItem('ch_nicks',JSON.stringify(usedNicks))}catch(e){}
   updHdr();profM.style.display='none';
 }
+/* ---------- РЕДАКТОР КАДРИРОВАНИЯ ---------- */
+let cropState={img:null,nw:0,nh:0,baseScale:1,scale:1,offX:0,offY:0,dragging:false,px:0,py:0,startX:0,startY:0};
+const STAGE=220,CIRCLE_R=100;
+function openCrop(dataUrl){
+  const img=new Image();
+  img.onload=()=>{
+    cropState.img=img;cropState.nw=img.naturalWidth;cropState.nh=img.naturalHeight;
+    cropState.baseScale=Math.max(STAGE/Math.min(cropState.nw,cropState.nh),STAGE/Math.min(cropState.nw,cropState.nh));
+    cropState.baseScale=Math.max(STAGE/cropState.nw,STAGE/cropState.nh);
+    cropState.scale=1;cropState.offX=0;cropState.offY=0;
+    cropZoom.value=1;cropZoomVal.textContent='1.00';
+    cropImg.src=dataUrl;
+    applyCropTransform();
+    avCropM.style.display='flex';
+  };
+  img.src=dataUrl;
+}
+function currentCropDims(){
+  const s=cropState.baseScale*cropState.scale;
+  return{w:cropState.nw*s,h:cropState.nh*s,s};
+}
+function clampCropOffsets(){
+  const d=currentCropDims();
+  const minX=STAGE-d.w,maxX=0,minY=STAGE-d.h,maxY=0;
+  if(d.w<=STAGE)cropState.offX=(STAGE-d.w)/2;else cropState.offX=Math.max(minX,Math.min(maxX,cropState.offX));
+  if(d.h<=STAGE)cropState.offY=(STAGE-d.h)/2;else cropState.offY=Math.max(minY,Math.min(maxY,cropState.offY));
+}
+function applyCropTransform(){
+  clampCropOffsets();
+  const d=currentCropDims();
+  cropImg.style.width=d.w+'px';
+  cropImg.style.height=d.h+'px';
+  cropImg.style.left=cropState.offX+'px';
+  cropImg.style.top=cropState.offY+'px';
+}
+function cropPointerStart(x,y){cropState.dragging=true;cropState.px=x;cropState.py=y;cropState.startX=cropState.offX;cropState.startY=cropState.offY;cropStage.classList.add('dragging')}
+function cropPointerMove(x,y){if(!cropState.dragging)return;cropState.offX=cropState.startX+(x-cropState.px);cropState.offY=cropState.startY+(y-cropState.py);applyCropTransform()}
+function cropPointerEnd(){cropState.dragging=false;cropStage.classList.remove('dragging')}
+function cropApply(){
+  const d=currentCropDims();
+  const c=document.createElement('canvas');c.width=96;c.height=96;
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#000';ctx.fillRect(0,0,96,96);
+  const scale=96/STAGE;
+  const sx=-cropState.offX/ (d.s) ;
+  const sy=-cropState.offY/ (d.s) ;
+  const sw=STAGE/ (d.s);
+  const sh=STAGE/ (d.s);
+  try{ctx.drawImage(cropState.img,sx,sy,sw,sh,0,0,96,96)}catch(e){}
+  try{pendingAv=c.toDataURL('image/jpeg',0.8)}catch(e){pendingAv=''}
+  renderAvBig();avCropM.style.display='none';
+}
+if(cropStage){
+  cropStage.addEventListener('mousedown',e=>{e.preventDefault();cropPointerStart(e.clientX,e.clientY)});
+  window.addEventListener('mousemove',e=>{if(cropState.dragging)cropPointerMove(e.clientX,e.clientY)});
+  window.addEventListener('mouseup',()=>cropPointerEnd());
+  cropStage.addEventListener('touchstart',e=>{if(e.touches[0]){e.preventDefault();cropPointerStart(e.touches[0].clientX,e.touches[0].clientY)}},{passive:false});
+  cropStage.addEventListener('touchmove',e=>{if(e.touches[0]){e.preventDefault();cropPointerMove(e.touches[0].clientX,e.touches[0].clientY)}},{passive:false});
+  cropStage.addEventListener('touchend',e=>{e.preventDefault();cropPointerEnd()},{passive:false});
+  cropZoom.addEventListener('input',e=>{
+    const oldScale=cropState.scale;
+    cropState.scale=+e.target.value;
+    cropZoomVal.textContent=cropState.scale.toFixed(2);
+    const cx=STAGE/2,cy=STAGE/2;
+    const relX=(cx-cropState.offX)/oldScale, relY=(cy-cropState.offY)/oldScale;
+    cropState.offX=cx-relX*cropState.scale;
+    cropState.offY=cy-relY*cropState.scale;
+    applyCropTransform();
+  });
+  cropCancelBtn.addEventListener('click',()=>{avCropM.style.display='none'});
+  cropApplyBtn.addEventListener('click',cropApply);
+}
 function handleAvFile(file){
   if(!file||!file.type.startsWith('image/'))return;
   const reader=new FileReader();
-  reader.onload=e=>{
-    const img=new Image();
-    img.onload=()=>{
-      const c=document.createElement('canvas');c.width=96;c.height=96;
-      const ctx=c.getContext('2d');
-      const s=Math.min(img.width,img.height),sx=(img.width-s)/2,sy=(img.height-s)/2;
-      ctx.drawImage(img,sx,sy,s,s,0,0,96,96);
-      try{pendingAv=c.toDataURL('image/jpeg',0.8)}catch(err){pendingAv=null}
-      renderAvBig();
-    };
-    img.src=e.target.result;
-  };
+  reader.onload=e=>openCrop(e.target.result);
   reader.readAsDataURL(file);
 }
+/* -------------------------------------- */
 function setLng(l){lng=l;try{localStorage.setItem('ch_lng',lng)}catch(e){}updUI()}
 function updUI(){
   try{
@@ -339,6 +429,7 @@ function updUI(){
   gid('rstBtn').textContent=tr('rst');updSelInfo();updHdr();
   ['lgRu','lgEn','lgEs'].forEach(x=>gid(x).classList.remove('lg-a'));
   gid(lng==='ru'?'lgRu':(lng==='en'?'lgEn':'lgEs')).classList.add('lg-a');
+  gid('avCropTitle').textContent=tr('cropT');cropApplyBtn.textContent=tr('cropApply');cropCancelBtn.textContent=tr('cropCancel');
 }
 function updSelInfo(){
   if(md<0||bT<=0){selInfo.textContent=tr('pickBT');playBtn.disabled=true;return}
@@ -631,4 +722,4 @@ renderAvBig();
 updUI();
 </script>
 </body>
-</html>
+  </html>
