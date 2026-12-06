@@ -677,6 +677,18 @@ function bot(){
   if(!ch)ch=ms[0];
   if(!stopT&&!end)execMove(ch.f,ch.t,ch.pr,0);
 }
+/* ---------- УГЛОВАЯ КНОПКА "ВЫЙТИ" ---------- */
+function onCornerExit(){
+  const inGame = gameView.style.display!=='none' && homeView.style.display==='none';
+  if(!inGame){exitSite();return}
+  const isBotGame = (!mpMode && md>=0 && trIdx<0);
+  const isOnline  = (mpMode===1);
+  if(!end && (isBotGame||isOnline)){
+    resignGame();
+    endM.style.display='none';
+  }
+  goHome();
+}
 document.addEventListener('click',function(e){
   const t=e.target.closest('button,[id^="bot"],[id^="t"],[id^="mt"],[id^="trIt"],#sfRow,#sugLink,#avPickBtn,#avDelBtn,#avPermYes,#avPermNo,[data-sf],[data-trelo],[data-pr]');
   if(!t)return;
@@ -684,7 +696,7 @@ document.addEventListener('click',function(e){
   if(t.dataset.trelo){pTrElo(+t.dataset.trelo,t);return}
   if(t.dataset.pr){pk(t.dataset.pr);return}
   const id=t.id;
-  if(id==='cornerExitBtn')exitSite();
+  if(id==='cornerExitBtn')onCornerExit();
   else if(id==='topStBtn')openSet();
   else if(id==='topTrBtn')openTr();
   else if(id==='topAbBtn')abM.style.display='flex';
