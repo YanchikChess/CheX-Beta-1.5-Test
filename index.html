@@ -20,13 +20,19 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#1e1e1e;color:#ff
 .play-b{width:270px;background:#81b64c;color:#fff;border:none;border-radius:10px;padding:13px;font-size:17px;font-weight:bold;cursor:pointer}
 .play-b:disabled{background:#3a3a3a;color:#777;cursor:not-allowed}
 #selInfo{font-size:12px;color:#aaa;min-height:16px;text-align:center}
-.mn{display:none;position:absolute;top:105%;left:0;width:100%;background:#2b2b2b;border:1px solid #444;border-radius:8px;z-index:20;max-height:55vh;overflow-y:auto}
+.mn{display:none;position:absolute;top:105%;left:0;width:100%;background:#2b2b2b;border:1px solid #444;border-radius:8px;z-index:20;max-height:60vh;overflow-y:auto}
 .it{padding:8px 10px;cursor:pointer;border-bottom:1px solid #383838;display:flex;justify-content:space-between;align-items:center;font-size:13px}
 .eg{display:none;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;background:#222}
 .eb,.tb,.tr-eb,.lg-b,.th-b{background:#333;border:1px solid #444;color:#eee;padding:6px 2px;text-align:center;border-radius:5px;cursor:pointer;font-size:11px;font-weight:bold}
 .eb:hover,.ea,.tb:hover,.ta,.tr-eb:hover,.tr-ea,.lg-b:hover,.lg-a,.th-b:hover,.th-a{background:#81b64c;color:#000}
 .tg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px;background:#262626}
 .elo{padding:2px 6px;border-radius:5px;font-size:11px;font-weight:bold;color:#fff}
+.color-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px;background:#262626;border-top:1px solid #383838;border-bottom:1px solid #383838}
+.color-btn{background:#333;border:1px solid #444;border-radius:7px;color:#eee;padding:8px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:bold}
+.color-btn:hover{background:#3a3a3a}
+.color-btn.sel{background:#81b64c;color:#000;border-color:#81b64c}
+.color-icn{font-size:20px;line-height:1}
+.color-half{width:20px;height:20px;border-radius:50%;background:linear-gradient(90deg,#fff 50%,#111 50%);border:1px solid #666}
 .board-row{display:flex;align-items:center;gap:6px}
 .ev-wrap{width:18px;height:calc(var(--sq)*8 + 6px);background:#1b1a19;border:2px solid #444;border-radius:5px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:3px 0}
 .ev-fill{position:absolute;bottom:0;left:0;width:100%;height:50%;background:#f0f0f0;transition:height .35s ease}
@@ -100,6 +106,14 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#1e1e1e;color:#ff
 .crop-actions{display:flex;gap:8px;justify-content:center;margin-top:8px}
 .crop-actions .rb{flex:1}
 .perm-txt{font-size:12px;line-height:1.45;color:#ddd;text-align:left;margin:8px 0}
+.sq.pz-good{background:#3fbf5f!important;box-shadow:inset 0 0 0 3px #1f8a3a}
+.sq.pz-bad{background:#e05a5a!important;animation:pzFlash .55s ease 2}
+@keyframes pzFlash{0%,100%{background:#e05a5a}50%{background:#8a1f1f}}
+#puzzleBox{display:none;width:calc(var(--sq)*8);background:#252525;border:1px solid #383838;border-radius:7px;padding:6px 8px;font-size:12px;text-align:center}
+#puzzleMsg{min-height:16px;font-weight:bold}
+.snd-btn{width:100%;background:#363636;color:#fff;border:1px solid #4c4c4c;border-radius:7px;padding:8px 10px;cursor:pointer;font-size:12px;font-weight:bold;margin-top:8px}
+.snd-btn.on{background:#81b64c;color:#000;border-color:#81b64c}
+#puzzleListM .tr-b{display:flex;justify-content:space-between;align-items:center}
 </style>
 </head>
 <body>
@@ -117,6 +131,11 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#1e1e1e;color:#ff
       <div class="it" id="bot1"><span id="bot1Name">Данил</span><span class="elo" style="background:#d9534f">1800</span></div>
       <div class="it" id="bot2"><span id="bot2Name">Ян</span><span class="elo" style="background:#5cb85c">250</span></div>
       <div class="it" id="bot3"><span id="bot3Name">Очень умный</span><span class="elo" style="background:#5bc0de">1</span></div>
+      <div class="color-row">
+        <button class="color-btn" id="colW" data-col="w"><span class="color-icn" style="color:#fff">♔</span><span data-tr="colW">Белые</span></button>
+        <button class="color-btn sel" id="colR" data-col="r"><span class="color-half"></span><span data-tr="colR">Случайно</span></button>
+        <button class="color-btn" id="colB" data-col="b"><span class="color-icn" style="color:#111">♚</span><span data-tr="colB">Чёрные</span></button>
+      </div>
       <div class="tg"><div id="t0" class="tb">Рапид 10м</div><div id="t1" class="tb">Рапид 30м</div><div id="t2" class="tb">Блиц 5м</div><div id="t3" class="tb">Блиц 3м</div><div id="t4" class="tb">Пуля 1м</div></div>
     </div>
   </div>
@@ -133,6 +152,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#1e1e1e;color:#ff
   </div>
   <div id="capBot" class="cap-row"></div>
   <div id="pgnBox" class="pgn">1. ...</div>
+  <div id="puzzleBox"><div id="puzzleMsg"></div><button id="puzzleNextBtn" class="rb hm-b" style="display:none;margin-top:6px">Следующая задача ➡</button></div>
   <div id="chatBox" class="chat-box">
     <div id="chatLog" class="chat-log"></div>
     <div class="chat-row">
@@ -158,6 +178,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#1e1e1e;color:#ff
   <div id="trStep1">
     <button id="trGoBtn" class="tr-b" style="text-align:center;font-weight:bold;background:#81b64c;color:#000">Тренировка</button>
     <button id="mpGoBtn" class="tr-b" style="text-align:center;font-weight:bold;background:#1e90ff;color:#fff;margin-top:6px">🌐 Играть с другом (Онлайн)</button>
+    <button id="pzGoBtn" class="tr-b" style="text-align:center;font-weight:bold;background:#9b59b6;color:#fff;margin-top:6px">🧩 Тактические задачи</button>
     <div id="trSoonTxt" style="font-size:11px;color:#999;margin-top:8px">в будущем будет ещё что нибудь</div>
   </div>
   <div id="mpStep" style="display:none">
@@ -187,9 +208,15 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#1e1e1e;color:#ff
   </div>
   <button id="fnCls" class="rb" style="margin-top:8px">Закрыть</button>
 </div></div>
+<div id="puzzleListM" class="md"><div class="mb">
+  <div id="pzTitle" style="font-weight:bold;font-size:15px;margin-bottom:6px">🧩 Тактические задачи</div>
+  <div id="pzList"></div>
+  <button id="pzCls" class="rb" style="margin-top:8px">Закрыть</button>
+</div></div>
 <div id="stM" class="md"><div class="mb">
   <div id="stTitle" style="font-weight:bold;font-size:15px">Настройки</div>
   <button id="openProfBtn" class="tr-b" style="text-align:center;font-weight:bold;background:#81b64c;color:#000;margin-top:8px">👤 Профиль и статистика ELO</button>
+  <button id="sndBtn" class="snd-btn on">🔊 Звуки: Вкл</button>
   <div id="thTitle" style="font-weight:bold;font-size:13px;color:#ccc;margin-top:10px">🎨 Тема доски</div>
   <div class="th-g"><button id="th0" class="th-b th-a">🌿 Классика</button><button id="th1" class="th-b">🌊 Синяя</button><button id="th2" class="th-b">🪵 Дерево</button><button id="th3" class="th-b">🌑 Тёмная</button></div>
   <div id="lgSubTitle" style="font-weight:bold;font-size:13px;color:#ccc;margin-top:8px">🌐 Язык</div>
@@ -255,13 +282,29 @@ const cTop=gid('cTop'),cBot=gid('cBot'),capTop=gid('capTop'),capBot=gid('capBot'
 const avBig=gid('avBig'),avPickBtn=gid('avPickBtn'),avFileIn=gid('avFileIn'),avDelBtn=gid('avDelBtn');
 const avPermM=gid('avPermM'),avPermTitle=gid('avPermTitle'),avPermTxt=gid('avPermTxt'),avPermYes=gid('avPermYes'),avPermNo=gid('avPermNo');
 const avCropM=gid('avCropM'),cropStage=gid('cropStage'),cropImg=gid('cropImg'),cropZoom=gid('cropZoom'),cropZoomVal=gid('cropZoomVal'),cropCancelBtn=gid('cropCancelBtn'),cropApplyBtn=gid('cropApplyBtn');
+const puzzleBox=gid('puzzleBox'),puzzleMsg=gid('puzzleMsg'),puzzleNextBtn=gid('puzzleNextBtn'),puzzleListM=gid('puzzleListM'),pzList=gid('pzList');
+const sndBtn=gid('sndBtn');
 const stdStart='rnbqkbnrpppppppp................................PPPPPPPPRNBQKBNR';
 const trBoards=['....k...................................Q.......K...............','....k...................................R.......K...............','....k...........................B..B............K...............','....k...........................R..R............K...............','....k...........................NB..............K...............','....k...................P...........K...........................','.......k........................P...............K...............','....k...........ppp.............PPP.............K...............','....k............P..............K...............................','....k.......p.......p...P.......P...............K...............','....k...........r.......P...........K...................R.......','....k...R...P.......................................K.......r...','....k..r................P...........K...................R.......','.......k........Q...............................p.......K.......','.......k...............................P.......BK...............','....k...................................N.......p.......K.......'];
 const THEMES=[['#ebecd0','#739552'],['#dee3e6','#8ca2ad'],['#f0d9b5','#b58863'],['#4b4847','#2b2928']];
+const PUZZLES=[
+  {t:'mate1',name:'Мат в 1: Ферзь+Король',board:'.......k................................Q.......K...............',side:'w',sol:'Qh8#'},
+  {t:'mate1',name:'Мат в 1: Ладья',board:'....k...................................R.......K...............',side:'w',sol:'Ra8#'},
+  {t:'mate1',name:'Мат в 1: Два слона',board:'....k...........................B..B............K...............',side:'w',sol:'Bd6#'},
+  {t:'mate1',name:'Мат в 1: Две ладьи',board:'....k...........................R..R............K...............',side:'w',sol:'Rd8#'},
+  {t:'mate1',name:'Мат в 1: Конь+Слон',board:'....k...........................NB..............K...............',side:'w',sol:'Bd5#'},
+  {t:'mate1',name:'Мат в 1: Ферзь по линии',board:'....k...................................Q.......K...............',side:'w',sol:'Qh7#'},
+  {t:'mate2',name:'Выигрыш: Ферзь берёт',board:'.......k........Q...............................p.......K.......',side:'w',sol:'Qxp+'},
+  {t:'mate2',name:'Мат в 2: Ладья+Ферзь',board:'....k...................P...........K...........................',side:'w',sol:'Pc7+'},
+  {t:'mate2',name:'Выигрыш: Пешка проходит',board:'.......k........................P...............K...............',side:'w',sol:'Pd6+'},
+  {t:'mate2',name:'Мат в 2: Пешки',board:'....k...........ppp.............PPP.............K...............',side:'w',sol:'Pd6+'},
+  {t:'mate2',name:'Ладья сзади',board:'....k...........r.......P...........K...................R.......',side:'w',sol:'Pc7+'},
+  {t:'mate2',name:'Ферзь против пешки',board:'.......k........Q...............................p.......K.......',side:'w',sol:'Qxp+'}
+];
 const L={
-  ru:{exit:'✕ Выйти',hint:'💡 Подсказка',thT:'🎨 Тема доски',ths:['🌿 Классика','🌊 Синяя','🪵 Дерево','🌑 Тёмная'],mpTm:'Контроль времени',undo:'↩️ Отменить',draw:'🤝 Ничья',res:'🏳️ Сдаться',drawQ:'Соперник предлагает ничью',drawY:'Принять',drawN:'Отклонить',drawSent:'Предложение ничьей отправлено...',drawDecl:'Соперник отклонил ничью',drawAg:'НИЧЬЯ по соглашению!',resYou:'Вы сдались. Победа соперника',resOpp:'Соперник сдался! Вы победили!',chatPh:'Сообщение...',mpBtn:'🌐 Играть с другом (Онлайн)',mpT:'Онлайн-игра с другом',mpCr:'Создать комнату (Белые)',mpSh:'Отправь этот код другу:',mpCp:'Скопировать код',mpCopied:'Скопировано!',mpWt:'Ожидание подключения друга...',mpPh:'Введите код друга',mpJn:'Подключиться (Чёрные)',mpConn:'Подключение...',mpDisc:'Друг отключился',mpErrC:'Введите код комнаты!',oppTurn:'Ход соперника',bTurn:'Ваш ход (Чёрные)',play:'▶ Играть',home:'🏠 На главный экран',pickBT:'Выберите бота и время',profBtn:'👤 Профиль и статистика ELO',profT:'👤 Профиль Chex',profPh:'Введите ваше имя',save:'Сохранить имя',nickTaken:'Этот никнейм уже занят другим игроком!',sugL:'Если вы хотите предложить новые эндшпили пишите сюда',sugM:'Вот моя почта: yanagish109@gmail.com',trSoon:'в будущем будет ещё что нибудь',stT:'Настройки',cls:'Закрыть',prT:'Практика и режимы',trGo:'Тренировка',trSub:'Эндшпиль против Stockfish',secElo:'Сложность соперника (ELO)',secs:['Маты','Пешечные эндшпили','Ладейные эндшпили','Ферзевые и легкие фигуры'],trI:['♛ Мат ферзем и королем','♜ Мат ладьей и королем','♝ Мат двумя слонами','♜♜ Линейный мат (2 ладьи)','♞♝ Мат конем и слоном','♟ Ключевые поля (оппозиция)','♟ Правило квадрата','♟ Пешечный прорыв (3 на 3)','♟ Пешка на 6-й горизонтали','♟ Защищенная проходная','♜ Позиция Филидора','♜ Позиция Лусены (мост)','♜ Ладья сзади проходной','♛ Ферзь против пешки на 7-й','♝ Слон и пешка (не тот угол)','♞ Конь против пешки'],trN:['Мат ферзем и королем','Мат ладьей и королем','Мат двумя слонами','Линейный мат (2 ладьи)','Мат конем и слоном','Ключевые поля (оппозиция)','Правило квадрата','Пешечный прорыв (3 на 3)','Пешка на 6-й горизонтали','Защищенная проходная','Позиция Филидора','Позиция Лусены','Ладья сзади проходной','Ферзь против пешки на 7-й','Слон и пешка','Конь против пешки'],abT:'О проекте Chex ♟️',ab1:'Весь код, логику и шахматный движок для сайта <b>Chex</b> написал <b>ИИ-помощник</b> — именно благодаря ему работает эта игра.',ab2:'А <b>я</b> — хост, автор идей и главный бета-тестировщик этого проекта.',ab3:'Первым игроком был <b>Тагир</b> — он протестировал нашу игру и сказал, что хорошая игра! Передаю всем, кто это видит, огромный привет! :)',pmT:'Выберите фигуру',topSt:'⚙️ Настройки',topTr:'Тренировка, Практика и т.д.',topAb:'Подробности об этом проекте',botSw:'Настройки: Бот и Время ▼',tmB:['Рапид 10м','Рапид 30м','Блиц 5м','Блиц 3м','Пуля 1м'],tns:['Рапид','Рапид','Блиц','Блиц','Пуля'],you:'Вы',friend:'Друг',rst:'Заново',self:'Сам',selfLong:'Сам с собой',trLbl:'Тренировка',wTurn:'Ваш ход (Белые)',trW:'Тренировка: Ход белых',trB:'Тренировка: Ход черных',drawMat:'НИЧЬЯ! Недостаточно материала',pat:'ПАТ! Ничья',matB:'МАТ! Победили черные',matW:'МАТ! Победили белые',matWin:'МАТ! Вы победили!',matLose:'МАТ! Победил ',chkW:'ШАХ белым!',chkB:'ШАХ черным!',chkYou:'ВАМ ШАХ!',chk:'Шах!',tWin:'ВРЕМЯ! Вы победили!',tLose:'ВРЕМЯ! Победил ',think:' думает...',winTit:'Выиграл!',loseTit:'Проиграл',drawTit:'Ничья!',byMat:'Матом',byTime:'По времени',byRes:'Сдача партии',byDraw:'Пат / Соглашение / Материал',anTit:'📊 Разбор партии',acc:'Точность',bestM:'Лучшие ходы',mistM:'Ошибки',blunM:'Зевки',calibr:'Калибровка',statH:'Сыграй минимум 3 партии в режиме, чтобы открыть ELO',ranks:['Новичок Chex','Ученик тактики','Клубный боец','Мастер Chex','Гроссмейстер Chex'],botNames:['','Данил','Ян','Очень умный'],avPick:'📷 Загрузить фото',cropT:'Кадрирование',cropApply:'Применить',cropCancel:'Отмена',permT:'Доступ к фотографиям 🖼️',permTxt:'Разрешить Chex использовать выбранное изображение из вашей галереи для установки аватарки профиля? Фото хранится только на вашем устройстве и показывается соперникам во время партии.',permYes:'Разрешить',permNo:'Отмена'},
-  en:{exit:'✕ Exit',hint:'💡 Hint',thT:'🎨 Board Theme',ths:['🌿 Classic','🌊 Blue','🪵 Wood','🌑 Dark'],mpTm:'Time Control',undo:'↩️ Undo',draw:'🤝 Draw',res:'🏳️ Resign',drawQ:'Opponent offers a draw',drawY:'Accept',drawN:'Decline',drawSent:'Draw offer sent...',drawDecl:'Draw offer declined',drawAg:'DRAW by agreement!',resYou:'You resigned. Opponent wins',resOpp:'Opponent resigned! You win!',chatPh:'Message...',mpBtn:'🌐 Play with Friend (Online)',mpT:'Online Game with Friend',mpCr:'Create Room (White)',mpSh:'Send this code to your friend:',mpCp:'Copy Code',mpCopied:'Copied!',mpWt:'Waiting for friend to join...',mpPh:'Enter friend code',mpJn:'Join Room (Black)',mpConn:'Connecting...',mpDisc:'Friend disconnected',mpErrC:'Enter room code!',oppTurn:'Opponent turn',bTurn:'Your turn (Black)',play:'▶ Play',home:'🏠 Main Menu',pickBT:'Choose bot and time',profBtn:'👤 Profile & ELO Stats',profT:'👤 Chex Profile',profPh:'Enter your name',save:'Save Name',nickTaken:'This nickname is already taken!',sugL:'Suggest new endgames here',sugM:'Email: yanagish109@gmail.com',trSoon:'more features coming soon',stT:'Settings',cls:'Close',prT:'Practice & Modes',trGo:'Training',trSub:'Endgame vs Stockfish',secElo:'Opponent ELO',secs:['Checkmates','Pawn Endgames','Rook Endgames','Queen & Minor'],trI:['♛ Queen & King Mate','♜ Rook & King Mate','♝ Two Bishops Mate','♜♜ Two Rooks Mate','♞♝ Knight & Bishop Mate','♟ Key Squares','♟ Rule of the Square','♟ Pawn Breakthrough','♟ Pawn on 6th Rank','♟ Protected Passed Pawn','♜ Philidor Position','♜ Lucena Position','♜ Rook Behind Pawn','♛ Queen vs 7th Pawn','♝ Bishop & Wrong Pawn','♞ Knight vs Pawn'],trN:['Queen & King Mate','Rook & King Mate','Two Bishops Mate','Two Rooks Mate','Knight & Bishop Mate','Key Squares','Rule of the Square','Pawn Breakthrough','Pawn on 6th Rank','Protected Passed Pawn','Philidor Position','Lucena Position','Rook Behind Pawn','Queen vs 7th Pawn','Bishop & Wrong Pawn','Knight vs Pawn'],abT:'About Chex ♟️',ab1:'All code, logic and chess engine for <b>Chex</b> were written by an <b>AI Assistant</b>.',ab2:'And <b>I</b> am the host, creator of ideas and lead beta tester.',ab3:'The first player was <b>Tagir</b> — he tested the game and said it is great! Big hello to everyone reading this! :)',pmT:'Choose piece',topSt:'⚙️ Settings',topTr:'Training, Practice & more',topAb:'Details about this project',botSw:'Settings: Bot & Time ▼',tmB:['Rapid 10m','Rapid 30m','Blitz 5m','Blitz 3m','Bullet 1m'],tns:['Rapid','Rapid','Blitz','Blitz','Bullet'],you:'You',friend:'Friend',rst:'Restart',self:'Self',selfLong:'Solo Practice',trLbl:'Training',wTurn:'Your turn (White)',trW:'Training: White turn',trB:'Training: Black turn',drawMat:'DRAW! Insufficient material',pat:'STALEMATE! Draw',matB:'CHECKMATE! Black wins',matW:'CHECKMATE! White wins',matWin:'CHECKMATE! You win!',matLose:'CHECKMATE! Winner: ',chkW:'CHECK to White!',chkB:'CHECK to Black!',chkYou:'YOU ARE IN CHECK!',chk:'Check!',tWin:'TIME! You win!',tLose:'TIME! Winner: ',think:' thinking...',winTit:'You Won!',loseTit:'You Lost',drawTit:'Draw!',byMat:'By Checkmate',byTime:'On Time',byRes:'Resignation',byDraw:'Stalemate / Draw',anTit:'📊 Game Review',acc:'Accuracy',bestM:'Best Moves',mistM:'Mistakes',blunM:'Blunders',calibr:'Calibrating',statH:'Play at least 3 games in a mode to unlock ELO',ranks:['Chex Novice','Tactics Student','Club Fighter','Chex Master','Chex Grandmaster'],botNames:['','Danil','Yan','Very Smart'],avPick:'📷 Upload Photo',cropT:'Crop Photo',cropApply:'Apply',cropCancel:'Cancel',permT:'Photo Access 🖼️',permTxt:'Allow Chex to use the selected image from your gallery to set your profile avatar? The photo is stored only on your device and shown to opponents during the game.',permYes:'Allow',permNo:'Cancel'},
-  es:{exit:'✕ Salir',hint:'💡 Pista',thT:'🎨 Tema del tablero',ths:['🌿 Clásico','🌊 Azul','🪵 Madera','🌑 Oscuro'],mpTm:'Control de tiempo',undo:'↩️ Deshacer',draw:'🤝 Tablas',res:'🏳️ Rendirse',drawQ:'El rival ofrece tablas',drawY:'Aceptar',drawN:'Rechazar',drawSent:'Oferta de tablas enviada...',drawDecl:'Oferta de tablas rechazada',drawAg:'¡TABLAS por acuerdo!',resYou:'Te rendiste. Gana el rival',resOpp:'¡El rival se rindió! ¡Ganaste!',chatPh:'Mensaje...',mpBtn:'🌐 Jugar con amigo (Online)',mpT:'Partida online con amigo',mpCr:'Crear sala (Blancas)',mpSh:'Envía este código a tu amigo:',mpCp:'Copiar código',mpCopied:'¡Copiado!',mpWt:'Esperando a tu amigo...',mpPh:'Código de amigo',mpJn:'Unirse (Negras)',mpConn:'Conectando...',mpDisc:'Amigo desconectado',mpErrC:'¡Ingresa el código!',oppTurn:'Turno del rival',bTurn:'Tu turno (Negras)',play:'▶ Jugar',home:'🏠 Menú principal',pickBT:'Elige bot y tiempo',profBtn:'👤 Perfil y estadísticas ELO',profT:'👤 Perfil Chex',profPh:'Ingresa tu nombre',save:'Guardar nombre',nickTaken:'¡Este nombre ya está en uso!',sugL:'Sugiere nuevos finales aquí',sugM:'Correo: yanagish109@gmail.com',trSoon:'pronto habrá más funciones',stT:'Ajustes',cls:'Cerrar',prT:'Práctica y modos',trGo:'Entrenamiento',trSub:'Finales contra Stockfish',secElo:'Dificultad (ELO)',secs:['Mates','Finales de peones','Finales de torres','Dama y piezas menores'],trI:['♛ Mate de dama y rey','♜ Mate de torre y rey','♝ Mate de dos alfiles','♜♜ Mate con dos torres','♞♝ Mate de caballo y alfil','♟ Casillas clave','♟ Regla del cuadrado','♟ Ruptura de peones','♟ Peón en 6ª fila','♟ Peón pasado protegido','♜ Posición Philidor','♜ Posición Lucena','♜ Torre detrás del peón','♛ Dama contra peón en 7ª','♝ Alfil y peón erróneo','♞ Caballo contra peón'],trN:['Mate de dama y rey','Mate de torre y rey','Mate de dos alfiles','Mate con dos torres','Mate de caballo y alfil','Casillas clave','Regla del cuadrado','Ruptura de peones','Peón en 6ª fila','Peón pasado protegido','Posición Philidor','Posición Lucena','Torre detrás del peón','Dama contra peón en 7ª','Alfil y peón','Caballo contra peón'],abT:'Sobre Chex ♟️',ab1:'Todo el código y motor de <b>Chex</b> fueron escritos por un <b>Asistente de IA</b>.',ab2:'Y <b>yo</b> soy el anfitrión, autor de ideas y tester principal.',ab3:'El primer jugador fue <b>Tagir</b> — ¡probó el juego y dijo que es genial! ¡Un gran saludo a todos! :)',pmT:'Elige pieza',topSt:'⚙️ Ajustes',topTr:'Entrenamiento y Práctica',topAb:'Detalles del proyecto',botSw:'Ajustes: Bot y Tiempo ▼',tmB:['Rápida 10m','Rápida 30m','Blitz 5m','Blitz 3m','Bala 1m'],tns:['Rápida','Rápida','Blitz','Blitz','Bala'],you:'Tú',friend:'Amigo',rst:'Reiniciar',self:'Solo',selfLong:'Práctica solo',trLbl:'Entrenamiento',wTurn:'Tu turno (Blancas)',trW:'Entrenamiento: Blancas',trB:'Entrenamiento: Negras',drawMat:'¡TABLAS! Material insuficiente',pat:'¡AHOGADO! Tablas',matB:'¡JAQUE MATE! Ganan negras',matW:'¡JAQUE MATE! Ganan blancas',matWin:'¡JAQUE MATE! ¡Ganaste!',matLose:'¡JAQUE MATE! Ganó ',chkW:'¡JAQUE a blancas!',chkB:'¡JAQUE a negras!',chkYou:'¡ESTÁS EN JAQUE!',chk:'¡Jaque!',tWin:'¡TIEMPO! ¡Ganaste!',tLose:'¡TIEMPO! Ganó ',think:' pensando...',winTit:'¡Ganaste!',loseTit:'Perdiste',drawTit:'¡Tablas!',byMat:'Por jaque mate',byTime:'Por tiempo',byRes:'Rendición',byDraw:'Ahogado / Tablas',anTit:'📊 Análisis',acc:'Precisión',bestM:'Mejores',mistM:'Errores',blunM:'Graves',calibr:'Calibrando',statH:'Juega al menos 3 partidas para ver tu ELO',ranks:['Novato Chex','Estudiante','Jugador de club','Maestro Chex','Gran Maestro Chex'],botNames:['','Danil','Yan','Muy Inteligente'],avPick:'📷 Subir foto',cropT:'Recortar foto',cropApply:'Aplicar',cropCancel:'Cancelar',permT:'Acceso a las fotos 🖼️',permTxt:'¿Permitir que Chex use la imagen seleccionada de tu galería para establecer el avatar del perfil? La foto se guarda solo en tu dispositivo y se muestra a los rivales durante la partida.',permYes:'Permitir',permNo:'Cancelar'}
+  ru:{exit:'✕ Выйти',hint:'💡 Подсказка',thT:'🎨 Тема доски',ths:['🌿 Классика','🌊 Синяя','🪵 Дерево','🌑 Тёмная'],mpTm:'Контроль времени',undo:'↩️ Отменить',draw:'🤝 Ничья',res:'🏳️ Сдаться',drawQ:'Соперник предлагает ничью',drawY:'Принять',drawN:'Отклонить',drawSent:'Предложение ничьей отправлено...',drawDecl:'Соперник отклонил ничью',drawAg:'НИЧЬЯ по соглашению!',resYou:'Вы сдались. Победа соперника',resOpp:'Соперник сдался! Вы победили!',chatPh:'Сообщение...',mpBtn:'🌐 Играть с другом (Онлайн)',mpT:'Онлайн-игра с другом',mpCr:'Создать комнату (Белые)',mpSh:'Отправь этот код другу:',mpCp:'Скопировать код',mpCopied:'Скопировано!',mpWt:'Ожидание подключения друга...',mpPh:'Введите код друга',mpJn:'Подключиться (Чёрные)',mpConn:'Подключение...',mpDisc:'Друг отключился',mpErrC:'Введите код комнаты!',oppTurn:'Ход соперника',bTurn:'Ваш ход (Чёрные)',play:'▶ Играть',home:'🏠 На главный экран',pickBT:'Выберите бота и время',profBtn:'👤 Профиль и статистика ELO',profT:'👤 Профиль Chex',profPh:'Введите ваше имя',save:'Сохранить имя',nickTaken:'Этот никнейм уже занят другим игроком!',sugL:'Если вы хотите предложить новые эндшпили пишите сюда',sugM:'Вот моя почта: yanagish109@gmail.com',trSoon:'в будущем будет ещё что нибудь',stT:'Настройки',cls:'Закрыть',prT:'Практика и режимы',trGo:'Тренировка',trSub:'Эндшпиль против Stockfish',secElo:'Сложность соперника (ELO)',secs:['Маты','Пешечные эндшпили','Ладейные эндшпили','Ферзевые и легкие фигуры'],trI:['♛ Мат ферзем и королем','♜ Мат ладьей и королем','♝ Мат двумя слонами','♜♜ Линейный мат (2 ладьи)','♞♝ Мат конем и слоном','♟ Ключевые поля (оппозиция)','♟ Правило квадрата','♟ Пешечный прорыв (3 на 3)','♟ Пешка на 6-й горизонтали','♟ Защищенная проходная','♜ Позиция Филидора','♜ Позиция Лусены (мост)','♜ Ладья сзади проходной','♛ Ферзь против пешки на 7-й','♝ Слон и пешка (не тот угол)','♞ Конь против пешки'],trN:['Мат ферзем и королем','Мат ладьей и королем','Мат двумя слонами','Линейный мат (2 ладьи)','Мат конем и слоном','Ключевые поля (оппозиция)','Правило квадрата','Пешечный прорыв (3 на 3)','Пешка на 6-й горизонтали','Защищенная проходная','Позиция Филидора','Позиция Лусены','Ладья сзади проходной','Ферзь против пешки на 7-й','Слон и пешка','Конь против пешки'],abT:'О проекте Chex ♟️',ab1:'Весь код, логику и шахматный движок для сайта <b>Chex</b> написал <b>ИИ-помощник</b> — именно благодаря ему работает эта игра.',ab2:'А <b>я</b> — хост, автор идей и главный бета-тестировщик этого проекта.',ab3:'Первым игроком был <b>Тагир</b> — он протестировал нашу игру и сказал, что хорошая игра! Передаю всем, кто это видит, огромный привет! :)',pmT:'Выберите фигуру',topSt:'⚙️ Настройки',topTr:'Тренировка, Практика и т.д.',topAb:'Подробности об этом проекте',botSw:'Настройки: Бот и Время ▼',tmB:['Рапид 10м','Рапид 30м','Блиц 5м','Блиц 3м','Пуля 1м'],tns:['Рапид','Рапид','Блиц','Блиц','Пуля'],you:'Вы',friend:'Друг',rst:'Заново',self:'Сам',selfLong:'Сам с собой',trLbl:'Тренировка',wTurn:'Ваш ход (Белые)',trW:'Тренировка: Ход белых',trB:'Тренировка: Ход черных',drawMat:'НИЧЬЯ! Недостаточно материала',pat:'ПАТ! Ничья',matB:'МАТ! Победили черные',matW:'МАТ! Победили белые',matWin:'МАТ! Вы победили!',matLose:'МАТ! Победил ',chkW:'ШАХ белым!',chkB:'ШАХ черным!',chkYou:'ВАМ ШАХ!',chk:'Шах!',tWin:'ВРЕМЯ! Вы победили!',tLose:'ВРЕМЯ! Победил ',think:' думает...',winTit:'Выиграл!',loseTit:'Проиграл',drawTit:'Ничья!',byMat:'Матом',byTime:'По времени',byRes:'Сдача партии',byDraw:'Пат / Соглашение / Материал',anTit:'📊 Разбор партии',acc:'Точность',bestM:'Лучшие ходы',mistM:'Ошибки',blunM:'Зевки',calibr:'Калибровка',statH:'Сыграй минимум 3 партии в режиме, чтобы открыть ELO',ranks:['Новичок Chex','Ученик тактики','Клубный боец','Мастер Chex','Гроссмейстер Chex'],botNames:['','Данил','Ян','Очень умный'],avPick:'📷 Загрузить фото',cropT:'Кадрирование',cropApply:'Применить',cropCancel:'Отмена',permT:'Доступ к фотографиям 🖼️',permTxt:'Разрешить Chex использовать выбранное изображение из вашей галереи для установки аватарки профиля? Фото хранится только на вашем устройстве и показывается соперникам во время партии.',permYes:'Разрешить',permNo:'Отмена',colW:'Белые',colR:'Случайно',colB:'Чёрные',sndOn:'🔊 Звуки: Вкл',sndOff:'🔇 Звуки: Выкл',pzBtn:'🧩 Тактические задачи',pzTitle:'🧩 Тактические задачи',pzGo:'Играть',pzSolved:'✅ Задача решена!',pzWrong:'❌ Неверно, попробуй ещё раз',pzNext:'Следующая задача ➡'},
+  en:{exit:'✕ Exit',hint:'💡 Hint',thT:'🎨 Board Theme',ths:['🌿 Classic','🌊 Blue','🪵 Wood','🌑 Dark'],mpTm:'Time Control',undo:'↩️ Undo',draw:'🤝 Draw',res:'🏳️ Resign',drawQ:'Opponent offers a draw',drawY:'Accept',drawN:'Decline',drawSent:'Draw offer sent...',drawDecl:'Draw offer declined',drawAg:'DRAW by agreement!',resYou:'You resigned. Opponent wins',resOpp:'Opponent resigned! You win!',chatPh:'Message...',mpBtn:'🌐 Play with Friend (Online)',mpT:'Online Game with Friend',mpCr:'Create Room (White)',mpSh:'Send this code to your friend:',mpCp:'Copy Code',mpCopied:'Copied!',mpWt:'Waiting for friend to join...',mpPh:'Enter friend code',mpJn:'Join Room (Black)',mpConn:'Connecting...',mpDisc:'Friend disconnected',mpErrC:'Enter room code!',oppTurn:'Opponent turn',bTurn:'Your turn (Black)',play:'▶ Play',home:'🏠 Main Menu',pickBT:'Choose bot and time',profBtn:'👤 Profile & ELO Stats',profT:'👤 Chex Profile',profPh:'Enter your name',save:'Save Name',nickTaken:'This nickname is already taken!',sugL:'Suggest new endgames here',sugM:'Email: yanagish109@gmail.com',trSoon:'more features coming soon',stT:'Settings',cls:'Close',prT:'Practice & Modes',trGo:'Training',trSub:'Endgame vs Stockfish',secElo:'Opponent ELO',secs:['Checkmates','Pawn Endgames','Rook Endgames','Queen & Minor'],trI:['♛ Queen & King Mate','♜ Rook & King Mate','♝ Two Bishops Mate','♜♜ Two Rooks Mate','♞♝ Knight & Bishop Mate','♟ Key Squares','♟ Rule of the Square','♟ Pawn Breakthrough','♟ Pawn on 6th Rank','♟ Protected Passed Pawn','♜ Philidor Position','♜ Lucena Position','♜ Rook Behind Pawn','♛ Queen vs 7th Pawn','♝ Bishop & Wrong Pawn','♞ Knight vs Pawn'],trN:['Queen & King Mate','Rook & King Mate','Two Bishops Mate','Two Rooks Mate','Knight & Bishop Mate','Key Squares','Rule of the Square','Pawn Breakthrough','Pawn on 6th Rank','Protected Passed Pawn','Philidor Position','Lucena Position','Rook Behind Pawn','Queen vs 7th Pawn','Bishop & Wrong Pawn','Knight vs Pawn'],abT:'About Chex ♟️',ab1:'All code, logic and chess engine for <b>Chex</b> were written by an <b>AI Assistant</b>.',ab2:'And <b>I</b> am the host, creator of ideas and lead beta tester.',ab3:'The first player was <b>Tagir</b> — he tested the game and said it is great! Big hello to everyone reading this! :)',pmT:'Choose piece',topSt:'⚙️ Settings',topTr:'Training, Practice & more',topAb:'Details about this project',botSw:'Settings: Bot & Time ▼',tmB:['Rapid 10m','Rapid 30m','Blitz 5m','Blitz 3m','Bullet 1m'],tns:['Rapid','Rapid','Blitz','Blitz','Bullet'],you:'You',friend:'Friend',rst:'Restart',self:'Self',selfLong:'Solo Practice',trLbl:'Training',wTurn:'Your turn (White)',trW:'Training: White turn',trB:'Training: Black turn',drawMat:'DRAW! Insufficient material',pat:'STALEMATE! Draw',matB:'CHECKMATE! Black wins',matW:'CHECKMATE! White wins',matWin:'CHECKMATE! You win!',matLose:'CHECKMATE! Winner: ',chkW:'CHECK to White!',chkB:'CHECK to Black!',chkYou:'YOU ARE IN CHECK!',chk:'Check!',tWin:'TIME! You win!',tLose:'TIME! Winner: ',think:' thinking...',winTit:'You Won!',loseTit:'You Lost',drawTit:'Draw!',byMat:'By Checkmate',byTime:'On Time',byRes:'Resignation',byDraw:'Stalemate / Draw',anTit:'📊 Game Review',acc:'Accuracy',bestM:'Best Moves',mistM:'Mistakes',blunM:'Blunders',calibr:'Calibrating',statH:'Play at least 3 games in a mode to unlock ELO',ranks:['Chex Novice','Tactics Student','Club Fighter','Chex Master','Chex Grandmaster'],botNames:['','Danil','Yan','Very Smart'],avPick:'📷 Upload Photo',cropT:'Crop Photo',cropApply:'Apply',cropCancel:'Cancel',permT:'Photo Access 🖼️',permTxt:'Allow Chex to use the selected image from your gallery to set your profile avatar? The photo is stored only on your device and shown to opponents during the game.',permYes:'Allow',permNo:'Cancel',colW:'White',colR:'Random',colB:'Black',sndOn:'🔊 Sounds: On',sndOff:'🔇 Sounds: Off',pzBtn:'🧩 Tactical Puzzles',pzTitle:'🧩 Tactical Puzzles',pzGo:'Play',pzSolved:'✅ Puzzle solved!',pzWrong:'❌ Wrong, try again',pzNext:'Next puzzle ➡'},
+  es:{exit:'✕ Salir',hint:'💡 Pista',thT:'🎨 Tema del tablero',ths:['🌿 Clásico','🌊 Azul','🪵 Madera','🌑 Oscuro'],mpTm:'Control de tiempo',undo:'↩️ Deshacer',draw:'🤝 Tablas',res:'🏳️ Rendirse',drawQ:'El rival ofrece tablas',drawY:'Aceptar',drawN:'Rechazar',drawSent:'Oferta de tablas enviada...',drawDecl:'Oferta de tablas rechazada',drawAg:'¡TABLAS por acuerdo!',resYou:'Te rendiste. Gana el rival',resOpp:'¡El rival se rindió! ¡Ganaste!',chatPh:'Mensaje...',mpBtn:'🌐 Jugar con amigo (Online)',mpT:'Partida online con amigo',mpCr:'Crear sala (Blancas)',mpSh:'Envía este código a tu amigo:',mpCp:'Copiar código',mpCopied:'¡Copiado!',mpWt:'Esperando a tu amigo...',mpPh:'Código de amigo',mpJn:'Unirse (Negras)',mpConn:'Conectando...',mpDisc:'Amigo desconectado',mpErrC:'¡Ingresa el código!',oppTurn:'Turno del rival',bTurn:'Tu turno (Negras)',play:'▶ Jugar',home:'🏠 Menú principal',pickBT:'Elige bot y tiempo',profBtn:'👤 Perfil y estadísticas ELO',profT:'👤 Perfil Chex',profPh:'Ingresa tu nombre',save:'Guardar nombre',nickTaken:'¡Este nombre ya está en uso!',sugL:'Sugiere nuevos finales aquí',sugM:'Correo: yanagish109@gmail.com',trSoon:'pronto habrá más funciones',stT:'Ajustes',cls:'Cerrar',prT:'Práctica y modos',trGo:'Entrenamiento',trSub:'Finales contra Stockfish',secElo:'Dificultad (ELO)',secs:['Mates','Finales de peones','Finales de torres','Dama y piezas menores'],trI:['♛ Mate de dama y rey','♜ Mate de torre y rey','♝ Mate de dos alfiles','♜♜ Mate con dos torres','♞♝ Mate de caballo y alfil','♟ Casillas clave','♟ Regla del cuadrado','♟ Ruptura de peones','♟ Peón en 6ª fila','♟ Peón pasado protegido','♜ Posición Philidor','♜ Posición Lucena','♜ Torre detrás del peón','♛ Dama contra peón en 7ª','♝ Alfil y peón erróneo','♞ Caballo contra peón'],trN:['Mate de dama y rey','Mate de torre y rey','Mate de dos alfiles','Mate con dos torres','Mate de caballo y alfil','Casillas clave','Regla del cuadrado','Ruptura de peones','Peón en 6ª fila','Peón pasado protegido','Posición Filidor','Posición Lucena','Torre detrás del peón','Dama contra peón en 7ª','Alfil y peón','Caballo contra peón'],abT:'Sobre Chex ♟️',ab1:'Todo el código y motor de <b>Chex</b> fueron escritos por un <b>Asistente de IA</b>.',ab2:'Y <b>yo</b> soy el anfitrión, autor de ideas y tester principal.',ab3:'El primer jugador fue <b>Tagir</b> — ¡probó el juego y dijo que es genial! ¡Un gran saludo a todos! :)',pmT:'Elige pieza',topSt:'⚙️ Ajustes',topTr:'Entrenamiento y Práctica',topAb:'Detalles del proyecto',botSw:'Ajustes: Bot y Tiempo ▼',tmB:['Rápida 10m','Rápida 30m','Blitz 5m','Blitz 3m','Bala 1m'],tns:['Rápida','Rápida','Blitz','Blitz','Bala'],you:'Tú',friend:'Amigo',rst:'Reiniciar',self:'Solo',selfLong:'Práctica solo',trLbl:'Entrenamiento',wTurn:'Tu turno (Blancas)',trW:'Entrenamiento: Blancas',trB:'Entrenamiento: Negras',drawMat:'¡TABLAS! Material insuficiente',pat:'¡AHOGADO! Tablas',matB:'¡JAQUE MATE! Ganan negras',matW:'¡JAQUE MATE! Ganan blancas',matWin:'¡JAQUE MATE! ¡Ganaste!',matLose:'¡JAQUE MATE! Ganó ',chkW:'¡JAQUE a blancas!',chkB:'¡JAQUE a negras!',chkYou:'¡ESTÁS EN JAQUE!',chk:'¡Jaque!',tWin:'¡TIEMPO! ¡Ganaste!',tLose:'¡TIEMPO! Ganó ',think:' pensando...',winTit:'¡Ganaste!',loseTit:'Perdiste',drawTit:'¡Tablas!',byMat:'Por jaque mate',byTime:'Por tiempo',byRes:'Rendición',byDraw:'Ahogado / Tablas',anTit:'📊 Análisis',acc:'Precisión',bestM:'Mejores',mistM:'Errores',blunM:'Graves',calibr:'Calibrando',statH:'Juega al menos 3 partidas para ver tu ELO',ranks:['Novato Chex','Estudiante','Jugador de club','Maestro Chex','Gran Maestro Chex'],botNames:['','Danil','Yan','Muy Inteligente'],avPick:'📷 Subir foto',cropT:'Recortar foto',cropApply:'Aplicar',cropCancel:'Cancelar',permT:'Acceso a las fotos 🖼️',permTxt:'¿Permitir que Chex use la imagen seleccionada de tu galería para establecer el avatar del perfil? La foto se guarda solo en tu dispositivo y se muestra a los rivales durante la partida.',permYes:'Permitir',permNo:'Cancelar',colW:'Blancas',colR:'Aleatorio',colB:'Negras',sndOn:'🔊 Sonidos: On',sndOff:'🔇 Sonidos: Off',pzBtn:'🧩 Problemas tácticos',pzTitle:'🧩 Problemas tácticos',pzGo:'Jugar',pzSolved:'✅ ¡Problema resuelto!',pzWrong:'❌ Incorrecto, inténtalo de nuevo',pzNext:'Siguiente problema ➡'}
 };
 function fillEvalGrids(){
   eg.innerHTML='';
@@ -289,10 +332,14 @@ let uName='',uAv='',pendingAv=null;
 let usedNicks=['Tagir','tagir','Admin','admin','Chex','chex'],stats={rapid:{elo:800,g:0},blitz:{elo:800,g:0},bullet:{elo:800,g:0}};
 let nms=['','Данил','Ян','Очень умный'];
 const elos=[0,1800,250,1];
+let myColorPref='r',mySide='w',sndOn=true;
+let pzMode=0,pzIdx=-1,pzSolved=0,pzPendingStep=0,pzBotReply=null;
 try{
   uName=localStorage.getItem('ch_u')||'';
   uAv=localStorage.getItem('ch_av')||'';
   thIdx=+(localStorage.getItem('ch_th')||0);
+  const sc=localStorage.getItem('ch_col');if(sc)myColorPref=sc;
+  const sn2=localStorage.getItem('ch_snd');if(sn2!==null)sndOn=sn2==='1';
   const sl=localStorage.getItem('ch_lng');if(sl&&L[sl])lng=sl;
   const sn=JSON.parse(localStorage.getItem('ch_nicks')||'null');if(Array.isArray(sn))usedNicks=sn;
   const ss=JSON.parse(localStorage.getItem('ch_st')||'null');if(ss&&ss.rapid)stats=ss;
@@ -306,10 +353,55 @@ window.addEventListener('resize',fit);
 function avImg(data){return data?`<img src="${data}" alt="">`:'♟️'}
 function renderAvBig(){avBig.innerHTML=avImg(pendingAv!==null?pendingAv:uAv)}
 function renderHdrAv(data){return `<span class="hdr-av">${avImg(data)}</span>`}
-function openSet(){stM.style.display='flex'}
+
+/* ===== ЗВУКИ ===== */
+let audioCtx=null;
+function ac(){try{if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();return audioCtx}catch(e){return null}}
+function beep(freq,dur,type,vol,when){
+  const ctx=ac();if(!ctx)return;
+  try{
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type=type||'sine';o.frequency.value=freq;
+    const t0=ctx.currentTime+(when||0);
+    g.gain.setValueAtTime(vol||.12,t0);
+    g.gain.exponentialRampToValueAtTime(.001,t0+dur);
+    o.connect(g);g.connect(ctx.destination);
+    o.start(t0);o.stop(t0+dur+.01);
+  }catch(e){}
+}
+function playSnd(type){
+  if(!sndOn)return;
+  if(type==='cap'){beep(220,.08,'triangle',.18);beep(140,.1,'square',.12,.02)}
+  else if(type==='chk'){beep(520,.08,'square',.13);beep(520,.08,'square',.13,.12)}
+  else if(type==='prom'){beep(660,.09,'sine',.14);beep(880,.12,'sine',.14,.08)}
+  else if(type==='end'){beep(523,.12,'sine',.14);beep(659,.12,'sine',.14,.1);beep(784,.2,'sine',.16,.2)}
+  else if(type==='good'){beep(600,.09,'sine',.14);beep(800,.14,'sine',.14,.08)}
+  else if(type==='bad'){beep(300,.1,'square',.14);beep(200,.14,'square',.12,.08)}
+  else beep(320,.09,'sine',.12);
+}
+
+/* ===== ВЫБОР ЦВЕТА ===== */
+function setColorPref(c){
+  myColorPref=c;
+  try{localStorage.setItem('ch_col',c)}catch(e){}
+  ['colW','colR','colB'].forEach(id=>{const el=gid(id);if(el)el.classList.remove('sel')});
+  const id=c==='w'?'colW':(c==='b'?'colB':'colR');
+  const el=gid(id);if(el)el.classList.add('sel');
+}
+function chooseMySide(){
+  if(myColorPref==='w')return 'w';
+  if(myColorPref==='b')return 'b';
+  return Math.random()<.5?'w':'b';
+}
+
+/* ===== UI / ОТКРЫТИЕ ОКОН ===== */
+function openSet(){stM.style.display='flex';updateSndBtn()}
 function openTr(){trStep1.style.display='block';trStep2.style.display='none';mpStep.style.display='none';sugMail.style.display='none';fnM.style.display='flex'}
 function openMp(){trStep1.style.display='none';mpStep.style.display='block';mpHostBox.style.display='none';mpErr.style.display='none'}
 function openProf(){stM.style.display='none';pNameIn.value=uName;pErr.style.display='none';pendingAv=null;renderAvBig();gid('rankBadge').textContent=getRank();renderStats();profM.style.display='flex'}
+function updateSndBtn(){if(!sndBtn)return;sndBtn.textContent=sndOn?tr('sndOn'):tr('sndOff');sndBtn.classList.toggle('on',sndOn)}
+function toggleSnd(){sndOn=!sndOn;try{localStorage.setItem('ch_snd',sndOn?'1':'0')}catch(e){}updateSndBtn()}
+
 function getRank(){const m=Math.max(stats.rapid.elo,stats.blitz.elo,stats.bullet.elo),r=tr('ranks');return m>=1800?r[4]:(m>=1400?r[3]:(m>=1100?r[2]:(m>=900?r[1]:r[0])))}
 function renderStats(){
   const m=[['rapid',tr('tns')[0]],['blitz',tr('tns')[2]],['bullet',tr('tns')[4]]];
@@ -326,17 +418,14 @@ function saveProf(){
   try{localStorage.setItem('ch_u',uName);localStorage.setItem('ch_nicks',JSON.stringify(usedNicks))}catch(e){}
   updHdr();profM.style.display='none';
 }
+
+/* ===== АВАТАРКИ ===== */
 function requestAvPerm(){
-  let ok=false;
-  try{ok=localStorage.getItem('ch_av_perm')==='1'}catch(e){}
+  let ok=false;try{ok=localStorage.getItem('ch_av_perm')==='1'}catch(e){}
   if(ok){avFileIn.value='';avFileIn.click();return}
   avPermM.style.display='flex';
 }
-function grantAvPerm(){
-  try{localStorage.setItem('ch_av_perm','1')}catch(e){}
-  avPermM.style.display='none';
-  avFileIn.value='';avFileIn.click();
-}
+function grantAvPerm(){try{localStorage.setItem('ch_av_perm','1')}catch(e){}avPermM.style.display='none';avFileIn.value='';avFileIn.click()}
 function denyAvPerm(){avPermM.style.display='none'}
 let cropState={img:null,nw:0,nh:0,baseScale:1,scale:1,offX:0,offY:0,dragging:false,px:0,py:0,startX:0,startY:0};
 const STAGE=220;
@@ -347,42 +436,25 @@ function openCrop(dataUrl){
     cropState.baseScale=Math.max(STAGE/cropState.nw,STAGE/cropState.nh);
     cropState.scale=1;cropState.offX=0;cropState.offY=0;
     cropZoom.value=1;cropZoomVal.textContent='1.00';
-    cropImg.src=dataUrl;
-    applyCropTransform();
-    avCropM.style.display='flex';
+    cropImg.src=dataUrl;applyCropTransform();avCropM.style.display='flex';
   };
   img.src=dataUrl;
 }
-function currentCropDims(){
-  const s=cropState.baseScale*cropState.scale;
-  return{w:cropState.nw*s,h:cropState.nh*s,s};
-}
+function currentCropDims(){const s=cropState.baseScale*cropState.scale;return{w:cropState.nw*s,h:cropState.nh*s,s}}
 function clampCropOffsets(){
-  const d=currentCropDims();
-  const minX=STAGE-d.w,maxX=0,minY=STAGE-d.h,maxY=0;
+  const d=currentCropDims();const minX=STAGE-d.w,maxX=0,minY=STAGE-d.h,maxY=0;
   if(d.w<=STAGE)cropState.offX=(STAGE-d.w)/2;else cropState.offX=Math.max(minX,Math.min(maxX,cropState.offX));
   if(d.h<=STAGE)cropState.offY=(STAGE-d.h)/2;else cropState.offY=Math.max(minY,Math.min(maxY,cropState.offY));
 }
-function applyCropTransform(){
-  clampCropOffsets();
-  const d=currentCropDims();
-  cropImg.style.width=d.w+'px';
-  cropImg.style.height=d.h+'px';
-  cropImg.style.left=cropState.offX+'px';
-  cropImg.style.top=cropState.offY+'px';
-}
+function applyCropTransform(){clampCropOffsets();const d=currentCropDims();cropImg.style.width=d.w+'px';cropImg.style.height=d.h+'px';cropImg.style.left=cropState.offX+'px';cropImg.style.top=cropState.offY+'px'}
 function cropPointerStart(x,y){cropState.dragging=true;cropState.px=x;cropState.py=y;cropState.startX=cropState.offX;cropState.startY=cropState.offY;cropStage.classList.add('dragging')}
 function cropPointerMove(x,y){if(!cropState.dragging)return;cropState.offX=cropState.startX+(x-cropState.px);cropState.offY=cropState.startY+(y-cropState.py);applyCropTransform()}
 function cropPointerEnd(){cropState.dragging=false;cropStage.classList.remove('dragging')}
 function cropApply(){
   const d=currentCropDims();
   const c=document.createElement('canvas');c.width=96;c.height=96;
-  const ctx=c.getContext('2d');
-  ctx.fillStyle='#000';ctx.fillRect(0,0,96,96);
-  const sx=-cropState.offX/d.s;
-  const sy=-cropState.offY/d.s;
-  const sw=STAGE/d.s;
-  const sh=STAGE/d.s;
+  const ctx=c.getContext('2d');ctx.fillStyle='#000';ctx.fillRect(0,0,96,96);
+  const sx=-cropState.offX/d.s,sy=-cropState.offY/d.s,sw=STAGE/d.s,sh=STAGE/d.s;
   try{ctx.drawImage(cropState.img,sx,sy,sw,sh,0,0,96,96)}catch(e){}
   try{pendingAv=c.toDataURL('image/jpeg',0.8)}catch(e){pendingAv=''}
   renderAvBig();avCropM.style.display='none';
@@ -395,24 +467,16 @@ if(cropStage){
   cropStage.addEventListener('touchmove',e=>{if(e.touches[0]){e.preventDefault();cropPointerMove(e.touches[0].clientX,e.touches[0].clientY)}},{passive:false});
   cropStage.addEventListener('touchend',e=>{e.preventDefault();cropPointerEnd()},{passive:false});
   cropZoom.addEventListener('input',e=>{
-    const oldScale=cropState.scale;
-    cropState.scale=+e.target.value;
-    cropZoomVal.textContent=cropState.scale.toFixed(2);
-    const cx=STAGE/2,cy=STAGE/2;
-    const relX=(cx-cropState.offX)/oldScale, relY=(cy-cropState.offY)/oldScale;
-    cropState.offX=cx-relX*cropState.scale;
-    cropState.offY=cy-relY*cropState.scale;
-    applyCropTransform();
+    const oldScale=cropState.scale;cropState.scale=+e.target.value;cropZoomVal.textContent=cropState.scale.toFixed(2);
+    const cx=STAGE/2,cy=STAGE/2,relX=(cx-cropState.offX)/oldScale,relY=(cy-cropState.offY)/oldScale;
+    cropState.offX=cx-relX*cropState.scale;cropState.offY=cy-relY*cropState.scale;applyCropTransform();
   });
   cropCancelBtn.addEventListener('click',()=>{avCropM.style.display='none'});
   cropApplyBtn.addEventListener('click',cropApply);
 }
-function handleAvFile(file){
-  if(!file||!file.type.startsWith('image/'))return;
-  const reader=new FileReader();
-  reader.onload=e=>openCrop(e.target.result);
-  reader.readAsDataURL(file);
-}
+function handleAvFile(file){if(!file||!file.type.startsWith('image/'))return;const r=new FileReader();r.onload=e=>openCrop(e.target.result);r.readAsDataURL(file)}
+
+/* ===== ЯЗЫК / UI ===== */
 function setLng(l){lng=l;try{localStorage.setItem('ch_lng',lng)}catch(e){}updUI()}
 function updUI(){
   try{
@@ -444,8 +508,16 @@ function updUI(){
   gid(lng==='ru'?'lgRu':(lng==='en'?'lgEn':'lgEs')).classList.add('lg-a');
   gid('avCropTitle').textContent=tr('cropT');cropApplyBtn.textContent=tr('cropApply');cropCancelBtn.textContent=tr('cropCancel');
   avPermTitle.textContent=tr('permT');avPermTxt.textContent=tr('permTxt');avPermYes.textContent=tr('permYes');avPermNo.textContent=tr('permNo');
+  const pzGo=gid('pzGoBtn');if(pzGo)pzGo.textContent=tr('pzBtn');
+  const pzT=gid('pzTitle');if(pzT)pzT.textContent=tr('pzTitle');
+  const pzN=gid('puzzleNextBtn');if(pzN)pzN.textContent=tr('pzNext');
+  document.querySelectorAll('[data-tr="colW"]').forEach(el=>el.textContent=tr('colW'));
+  document.querySelectorAll('[data-tr="colR"]').forEach(el=>el.textContent=tr('colR'));
+  document.querySelectorAll('[data-tr="colB"]').forEach(el=>el.textContent=tr('colB'));
+  updateSndBtn();
 }
 function updSelInfo(){
+  if(pzMode){selInfo.textContent='🧩 '+tr('pzTitle');playBtn.disabled=false;return}
   if(md<0||bT<=0){selInfo.textContent=tr('pickBT');playBtn.disabled=true;return}
   const n=md===0?`Stockfish (${sfElo})`:nms[md];
   const ti=[600,1800,300,180,60].indexOf(bT);
@@ -454,6 +526,8 @@ function updSelInfo(){
   playBtn.disabled=false;
 }
 function setMpT(s,i){mpBaseT=s;mpTIdx=i;[0,1,2,3,4].forEach(x=>gid('mt'+x)?.classList.toggle('tr-ea',x===i))}
+
+/* ===== ONLINE ===== */
 function setupConn(c){
   conn=c;
   conn.on('open',()=>{
@@ -488,19 +562,34 @@ function joinRoom(){
   peer.on('open',()=>{myCol='b';setupConn(peer.connect('chex-'+code))});
   peer.on('error',e=>{mpErr.textContent='Ошибка: '+e.type;mpErr.style.display='block'});
 }
-function startMpGame(){fnM.style.display='none';mpMode=1;trIdx=-1;md=-1;start=stdStart;homeView.style.display='none';gameView.style.display='flex';fit();rst(1)}
+function startMpGame(){fnM.style.display='none';mpMode=1;trIdx=-1;md=-1;pzMode=0;start=stdStart;homeView.style.display='none';gameView.style.display='flex';fit();rst(1)}
 function addChat(who,msg){const d=document.createElement('div');d.textContent=`${who}: ${msg}`;chatLog.appendChild(d);chatLog.scrollTop=chatLog.scrollHeight}
 function sendChat(preset){const v=preset||chatIn.value.trim();if(!v)return;if(!preset)chatIn.value='';addChat(pName(),v);if(conn)conn.send({t:'chat',msg:v})}
 function pName(){return uName||tr('you')}
+
+/* ===== МЕНЮ ВЫБОРА ===== */
 function tog(){mn.style.display=mn.style.display==='block'?'none':'block'}
 function togSf(){const o=eg.style.display==='grid';eg.style.display=o?'none':'grid';sfArr.textContent=o?'▼':'▲'}
 function pSf(e,el){md=0;sfElo=e;document.querySelectorAll('.eb').forEach(x=>x.classList.remove('ea'));el.classList.add('ea');updSelInfo()}
 function pB(m){md=m;eg.style.display='none';sfArr.textContent='▼';updSelInfo()}
 function pT(s,i){bT=s;document.querySelectorAll('.tb').forEach((x,k)=>x.classList.toggle('ta',k===i));updSelInfo()}
 function pTrElo(e,el){trElo=e;document.querySelectorAll('#trEg .tr-eb').forEach(x=>x.classList.remove('tr-ea'));el.classList.add('tr-ea')}
-function stTr(idx){trIdx=idx;mpMode=0;md=-1;start=trBoards[idx];fnM.style.display='none';homeView.style.display='none';gameView.style.display='flex';fit();rst(0)}
-function startGame(){if(md<0||bT<=0)return;mn.style.display='none';trIdx=-1;mpMode=0;start=stdStart;homeView.style.display='none';gameView.style.display='flex';fit();rst(0)}
-function goHome(){clearInterval(bTimer);stopT=1;if(conn){try{conn.close()}catch(e){}conn=null}if(peer){try{peer.destroy()}catch(e){}peer=null}mpMode=0;trIdx=-1;gameView.style.display='none';homeView.style.display='flex';updSelInfo()}
+
+/* ===== СТАРТ ИГРЫ / ТРЕНИРОВКИ ===== */
+function stTr(idx){trIdx=idx;mpMode=0;pzMode=0;md=-1;start=trBoards[idx];fnM.style.display='none';homeView.style.display='none';gameView.style.display='flex';fit();rst(0)}
+function startGame(){
+  if(pzMode){startPuzzle(pzIdx);return}
+  if(md<0||bT<=0)return;
+  mn.style.display='none';trIdx=-1;mpMode=0;pzMode=0;start=stdStart;
+  mySide=chooseMySide();
+  homeView.style.display='none';gameView.style.display='flex';fit();
+  rst(0);
+  if(mySide==='b'){
+    stopT=0;
+    setTimeout(()=>{bot()},450);
+  }
+}
+function goHome(){clearInterval(bTimer);stopT=1;if(conn){try{conn.close()}catch(e){}conn=null}if(peer){try{peer.destroy()}catch(e){}peer=null}mpMode=0;trIdx=-1;pzMode=0;puzzleBox.style.display='none';gameView.style.display='none';homeView.style.display='flex';updSelInfo()}
 function exitSite(){try{window.close()}catch(e){}location.href='about:blank'}
 function endBtns(){resBtn.style.display='none';drawBtn.style.display='none';undoBtn.style.display='none';hintBtn.style.display='none';homeBtn.style.display='inline-block'}
 function onRstClick(){if(mpMode){if(conn)conn.send({t:'rst'});rst(1)}else rst(0)}
@@ -509,19 +598,14 @@ function ansDraw(ok){drawM.style.display='none';if(mpMode&&conn){conn.send({t:'d
 function resignGame(){if(end)return;end=1;clearInterval(bTimer);endBtns();if(mpMode){if(conn)conn.send({t:'res'});st.textContent=tr('resYou');showEndModal('l',tr('byRes'))}else{st.textContent=tr('resYou');showEndModal('l',tr('byRes'))}}
 function undoMove(){if(end||busy||mpMode||!hist.length)return;const steps=(trIdx<0||(trIdx>=0&&trElo>0))&&trn==='w'&&hist.length>=2?2:1;let h;for(let k=0;k<steps&&hist.length;k++)h=hist.pop();if(!h)return;curS=h.s;trn=h.trn;cr=h.cr;ep=h.ep;lf=h.lf;lt=h.lt;wT=h.wT;blT=h.blT;sanList.length=h.sl;mvEval.length=h.el;sel=-1;hnt=[];pgnBox.textContent=fmtPgn();updClk();updCaps();updEval();draw()}
 function showHint(){if(end||busy||mpMode)return;const wT2=trn==='w';if(!wT2&&trIdx<0)return;const bm=best(curS,trn,cr,ep,2);if(!bm)return;draw();const sqs=b.querySelectorAll('.sq');sqs[bm.f]?.classList.add('hint-mv');sqs[bm.t]?.classList.add('hint-mv')}
+
+/* ===== ШАПКА, ЧАСЫ, ВЗЯТИЯ ===== */
+const boardFlip=()=>mpMode?myCol==='b':(pzMode?curPzSide()==='b'?false:false:(mySide==='b'));
+function curPzSide(){return pzIdx>=0?PUZZLES[pzIdx].side:'w'}
 function updHdr(){
-  if(mpMode){
-    clBox.style.display='flex';
-    const me=pName(),opp=oppName||tr('friend');
-    hdrBox.innerHTML=`${renderHdrAv(uAv)}<span>${me}</span><span style="color:#888">vs</span>${renderHdrAv(oppAv)}<span>${opp}</span>`;
-    return;
-  }
-  if(trIdx>=0){
-    clBox.style.display='none';
-    const opp=trElo===0?tr('selfLong'):`Stockfish (${trElo})`;
-    hdrBox.innerHTML=`${renderHdrAv(uAv)}<span>${tr('trLbl')}: ${tr('trN')[trIdx]} • ${opp}</span>`;
-    return;
-  }
+  if(mpMode){clBox.style.display='flex';const me=pName(),opp=oppName||tr('friend');hdrBox.innerHTML=`${renderHdrAv(uAv)}<span>${me}</span><span style="color:#888">vs</span>${renderHdrAv(oppAv)}<span>${opp}</span>`;return}
+  if(pzMode){clBox.style.display='none';hdrBox.innerHTML=`<span>🧩 ${PUZZLES[pzIdx]?PUZZLES[pzIdx].name:''}</span>`;return}
+  if(trIdx>=0){clBox.style.display='none';const opp=trElo===0?tr('selfLong'):`Stockfish (${trElo})`;hdrBox.innerHTML=`${renderHdrAv(uAv)}<span>${tr('trLbl')}: ${tr('trN')[trIdx]} • ${opp}</span>`;return}
   clBox.style.display='flex';if(md<0){hdrBox.innerHTML='';return}
   const n=md===0?'Stockfish':nms[md],e=md===0?sfElo:elos[md],c=e<500?'#5cb85c':(e<1000?'#f0ad4e':(e<1500?'#d9534f':'#8e44ad'));
   hdrBox.innerHTML=`${renderHdrAv(uAv)}<span>${pName()} vs ${n}</span><span class="elo" style="background:${c}">${e}</span>`;
@@ -531,7 +615,7 @@ function updClk(){cTop.textContent=fmt(myCol==='b'&&mpMode?wT:blT);cBot.textCont
 function updCaps(){
   const cnt={P:0,N:0,B:0,R:0,Q:0,p:0,n:0,b:0,r:0,q:0},init={P:8,N:2,B:2,R:2,Q:1,p:8,n:2,b:2,r:2,q:1};
   for(const ch of curS)if(cnt[ch]!==undefined)cnt[ch]++;
-  const flip=mpMode&&myCol==='b',topW=!flip;
+  const flip=boardFlip(),topW=!flip;
   let wSc=0,bSc=0,topH='',botH='';
   for(const k of['Q','R','B','N','P']){const lw=Math.max(0,init[k]-cnt[k]),lb=Math.max(0,init[k.toLowerCase()]-cnt[k.toLowerCase()]);wSc+=(init[k]-lw)*(V[k.toLowerCase()]/100);bSc+=(init[k.toLowerCase()]-lb)*(V[k.toLowerCase()]/100);if(topW)topH+=svg(k).repeat(lw);else botH+=svg(k).repeat(lw);if(topW)botH+=svg(k.toLowerCase()).repeat(lb);else topH+=svg(k.toLowerCase()).repeat(lb)}
   const diff=wSc-bSc;
@@ -544,7 +628,7 @@ function showEndModal(res,rsn){
   tit.textContent=res==='w'?tr('winTit'):(res==='l'?tr('loseTit'):tr('drawTit'));
   tit.style.color=res==='w'?'#81b64c':(res==='l'?'#ff6b6b':'#ffd166');
   sub.textContent=rsn;ec.textContent='';
-  if(!mpMode&&trIdx<0&&md>=0){
+  if(!mpMode&&!pzMode&&trIdx<0&&md>=0){
     const idx=[600,1800,300,180,60].indexOf(bT),k=idx<2?'rapid':(idx<4?'blitz':'bullet'),oppE=md===0?sfElo:elos[md],sc=res==='w'?1:(res==='l'?0:.5),K=stats[k].g<3?64:32,exp=1/(1+Math.pow(10,(oppE-stats[k].elo)/400)),d=Math.round(K*(sc-exp));
     stats[k].elo=Math.max(100,stats[k].elo+d);stats[k].g++;
     try{localStorage.setItem('ch_st',JSON.stringify(stats))}catch(e){}
@@ -558,14 +642,28 @@ function showEndModal(res,rsn){
   vl.textContent=res==='w'?'Отличная партия! Уверенный контроль доски.':(res==='l'?'Хорошая попытка! Обрати внимание на тактику.':'Равная борьба до самого конца.');
   ag.innerHTML=`<div class="an-card"><div class="an-v">${acc}%</div><div class="an-l">${tr('acc')}</div></div><div class="an-card"><div class="an-v" style="color:#81b64c">${bestC}</div><div class="an-l">${tr('bestM')}</div></div><div class="an-card"><div class="an-v" style="color:#ff6b6b">${mist+blun}</div><div class="an-l">${tr('mistM')}/${tr('blunM')}</div></div>`;
   endM.style.display='flex';
+  playSnd('end');
 }
 function updEval(){const sc=ev(curS),p=(sc/100).toFixed(1);evFill.style.height=Math.max(5,Math.min(95,50+Math.tanh(sc/400)*45))+'%';if(sc>=0){evBot.textContent='+'+p;evTop.textContent=''}else{evTop.textContent=p;evBot.textContent=''}}
+
+/* ===== RESET ===== */
 function rst(fromNet){
-  if(!fromNet&&mpMode)return;clearInterval(bTimer);stopT=1;curS=start;sel=-1;trn='w';hnt=[];end=0;wT=bT;blT=bT;go=0;cr=trIdx>=0?'':'KQkq';ep=-1;pend=null;lf=-1;lt=-1;busy=0;hist=[];sanList=[];mvEval=[];
-  pm.style.display='none';drawM.style.display='none';endM.style.display='none';homeBtn.style.display='none';resBtn.style.display='inline-block';drawBtn.style.display=mpMode?'inline-block':'none';undoBtn.style.display=mpMode?'none':'inline-block';hintBtn.style.display=mpMode?'none':'inline-block';chatBox.style.display=mpMode?'block':'none';if(mpMode)chatLog.innerHTML='';
-  pgnBox.textContent='1. ...';fit();updHdr();updClk();updCaps();updEval();st.textContent=mpMode?(myCol==='w'?tr('wTurn'):tr('oppTurn')):(trIdx>=0?tr('trW'):tr('wTurn'));draw();
-  if(!mpMode&&trIdx<0)bTimer=setInterval(()=>{if(!go||end)return;if(trn==='w'){if(--wT<=0){wT=0;end=1;clearInterval(bTimer);st.textContent=tr('tLose')+(md===0?'Stockfish':nms[md]);endBtns();showEndModal('l',tr('byTime'))}}else if(--blT<=0){blT=0;end=1;clearInterval(bTimer);st.textContent=tr('tWin');endBtns();showEndModal('w',tr('byTime'))}updClk()},1000);
+  if(!fromNet&&mpMode)return;
+  clearInterval(bTimer);stopT=1;curS=start;sel=-1;trn='w';hnt=[];end=0;wT=bT;blT=bT;go=0;
+  cr=trIdx>=0?'':'KQkq';ep=-1;pend=null;lf=-1;lt=-1;busy=0;hist=[];sanList=[];mvEval=[];
+  if(pzMode){pzSolved=0;pzPendingStep=0;pzBotReply=null;puzzleBox.style.display='block';puzzleMsg.textContent='';puzzleNextBtn.style.display='none';}
+  else{puzzleBox.style.display='none';}
+  pm.style.display='none';drawM.style.display='none';endM.style.display='none';homeBtn.style.display='none';
+  resBtn.style.display='inline-block';drawBtn.style.display=mpMode?'inline-block':'none';
+  undoBtn.style.display=mpMode?'none':'inline-block';hintBtn.style.display=mpMode?'none':'inline-block';
+  chatBox.style.display=mpMode?'block':'none';if(mpMode)chatLog.innerHTML='';
+  pgnBox.textContent='1. ...';fit();updHdr();updClk();updCaps();updEval();
+  st.textContent=mpMode?(myCol==='w'?tr('wTurn'):tr('oppTurn')):(trIdx>=0?tr('trW'):(pzMode?PUZZLES[pzIdx].name:tr('wTurn')));
+  draw();
+  if(!mpMode&&!pzMode&&trIdx<0)bTimer=setInterval(()=>{if(!go||end)return;if(trn==='w'){if(--wT<=0){wT=0;end=1;clearInterval(bTimer);st.textContent=tr('tLose')+(md===0?'Stockfish':nms[md]);endBtns();showEndModal('l',tr('byTime'))}}else if(--blT<=0){blT=0;end=1;clearInterval(bTimer);st.textContent=tr('tWin');endBtns();showEndModal('w',tr('byTime'))}updClk()},1000);
 }
+
+/* ===== ХОДЫ / АТАКИ / ГЕНЕРАЦИЯ ===== */
 function atk(s,sq,byW){
   const r=sq>>3,c=sq&7,p=byW?'P':'p',n=byW?'N':'n',b=byW?'B':'b',rk=byW?'R':'r',q=byW?'Q':'q',k=byW?'K':'k',pr=r+(byW?1:-1);
   if(pr>=0&&pr<8&&((c>0&&s[pr*8+c-1]===p)||(c<7&&s[pr*8+c+1]===p)))return 1;
@@ -595,73 +693,88 @@ function gen(s,w,c,e,onlySq=-1){
   }
   return res.filter(m=>!chk(app(s,m,c,e).s,w));
 }
-function draw(){b.innerHTML='';const flip=mpMode&&myCol==='b';for(let vi=0;vi<64;vi++){const i=flip?63-vi:vi,d=document.createElement('div'),r=i>>3,c=i&7,hm=hnt.find(m=>m.t===i);d.className='sq '+((r+c)%2?'d':'l')+(i===sel?' sel':'')+(i===lf||i===lt?' lst':'')+(hm?(curS[i]!=='.'||hm.ep?' hc':' h'):'');d.dataset.i=i;d.innerHTML=svg(curS[i]);if((!flip&&c===0)||(flip&&c===7)){const sp=document.createElement('span');sp.className='cr';sp.textContent=8-r;d.appendChild(sp)}if((!flip&&r===7)||(flip&&r===0)){const sp=document.createElement('span');sp.className='cf';sp.textContent=files[c];d.appendChild(sp)}d.onclick=()=>clk(i);b.appendChild(d)}}
+function draw(){b.innerHTML='';const flip=boardFlip();for(let vi=0;vi<64;vi++){const i=flip?63-vi:vi,d=document.createElement('div'),r=i>>3,c=i&7,hm=hnt.find(m=>m.t===i);d.className='sq '+((r+c)%2?'d':'l')+(i===sel?' sel':'')+(i===lf||i===lt?' lst':'')+(hm?(curS[i]!=='.'||hm.ep?' hc':' h'):'');d.dataset.i=i;d.innerHTML=svg(curS[i]);if((!flip&&c===0)||(flip&&c===7)){const sp=document.createElement('span');sp.className='cr';sp.textContent=8-r;d.appendChild(sp)}if((!flip&&r===7)||(flip&&r===0)){const sp=document.createElement('span');sp.className='cf';sp.textContent=files[c];d.appendChild(sp)}d.onclick=()=>clk(i);b.appendChild(d)}}
 function toSan(s,m,ns,oppW){if(m.cs===1||m.cs===3)return'O-O';if(m.cs===2||m.cs===4)return'O-O-O';const p=s[m.f],t=p.toUpperCase(),cap=s[m.t]!=='.'||m.ep,dest=files[m.t&7]+(8-(m.t>>3));let san=t==='P'?(cap?files[m.f&7]+'x'+dest:dest):t+(cap?'x':'')+dest;if(m.pr)san+='='+m.pr.toUpperCase();if(chk(ns,oppW))san+='+';return san}
 function fmtPgn(){let out='';for(let i=0;i<sanList.length;i+=2)out+=(i/2+1)+'. '+sanList[i]+(sanList[i+1]?' '+sanList[i+1]+' ':'');return out||'1. ...'}
-function animMove(f,t,pC,cC,done){busy=1;const sqs=b.querySelectorAll('.sq'),flip=mpMode&&myCol==='b',vf=flip?63-f:f,vt=flip?63-t:t;if(sqs[vf])sqs[vf].innerHTML='';if(cC&&sqs[vt]){sqs[vt].innerHTML='';const cp=document.createElement('div');cp.className='cap-f';cp.style.transform=`translate(${(vt&7)*sqSz}px,${(vt>>3)*sqSz}px)`;cp.innerHTML=svg(cC);b.appendChild(cp);requestAnimationFrame(()=>{cp.style.opacity='0';cp.style.transform=`translate(${(vt&7)*sqSz}px,${(vt>>3)*sqSz}px) scale(.5)`});setTimeout(()=>cp.remove(),170)}const fl=document.createElement('div');fl.className='fly';fl.style.transform=`translate(${(vf&7)*sqSz}px,${(vf>>3)*sqSz}px)`;fl.innerHTML=svg(pC);b.appendChild(fl);requestAnimationFrame(()=>requestAnimationFrame(()=>{fl.style.transform=`translate(${(vt&7)*sqSz}px,${(vt>>3)*sqSz}px)`}));setTimeout(()=>{fl.remove();busy=0;done()},185)}
-function clk(i){if(end||busy||(mpMode&&trn!==myCol)||(!mpMode&&trIdx<0&&trn==='b')||(!mpMode&&trIdx>=0&&trElo>0&&trn==='b'))return;const wT2=trn==='w',m=hnt.find(x=>x.t===i);if(m){const ps=hnt.filter(x=>x.t===i);if(ps.length>1){pend=ps;pm.style.display='flex';pg.innerHTML=ps.map(x=>`<div class="pc" data-pr="${x.pr}">${svg(x.pr)}</div>`).join('');return}execMove(m.f,m.t,m.pr,0);return}if(curS[i]!=='.'&&wS.includes(curS[i])===wT2){sel=i;hnt=gen(curS,wT2,cr,ep,i)}else{sel=-1;hnt=[]}draw()}
+function animMove(f,t,pC,cC,done){busy=1;const sqs=b.querySelectorAll('.sq'),flip=boardFlip(),vf=flip?63-f:f,vt=flip?63-t:t;if(sqs[vf])sqs[vf].innerHTML='';if(cC&&sqs[vt]){sqs[vt].innerHTML='';const cp=document.createElement('div');cp.className='cap-f';cp.style.transform=`translate(${(vt&7)*sqSz}px,${(vt>>3)*sqSz}px)`;cp.innerHTML=svg(cC);b.appendChild(cp);requestAnimationFrame(()=>{cp.style.opacity='0';cp.style.transform=`translate(${(vt&7)*sqSz}px,${(vt>>3)*sqSz}px) scale(.5)`});setTimeout(()=>cp.remove(),170)}const fl=document.createElement('div');fl.className='fly';fl.style.transform=`translate(${(vf&7)*sqSz}px,${(vf>>3)*sqSz}px)`;fl.innerHTML=svg(pC);b.appendChild(fl);requestAnimationFrame(()=>requestAnimationFrame(()=>{fl.style.transform=`translate(${(vt&7)*sqSz}px,${(vt>>3)*sqSz}px)`}));setTimeout(()=>{fl.remove();busy=0;done()},185)}
+function clk(i){
+  if(end||busy)return;
+  if(mpMode&&trn!==myCol)return;
+  if(!mpMode&&!pzMode&&trIdx<0&&trn==='b'&&mySide==='w')return;
+  if(!mpMode&&!pzMode&&trIdx<0&&mySide==='b'&&trn==='w')return;
+  if(pzMode&&trn!==curPzSide())return;
+  if(!mpMode&&trIdx>=0&&trElo>0&&trn==='b')return;
+  const wT2=trn==='w',m=hnt.find(x=>x.t===i);
+  if(m){const ps=hnt.filter(x=>x.t===i);if(ps.length>1){pend=ps;pm.style.display='flex';pg.innerHTML=ps.map(x=>`<div class="pc" data-pr="${x.pr}">${svg(x.pr)}</div>`).join('');return}execMove(m.f,m.t,m.pr,0);return}
+  if(curS[i]!=='.'&&wS.includes(curS[i])===wT2){sel=i;hnt=gen(curS,wT2,cr,ep,i)}else{sel=-1;hnt=[]}
+  draw();
+}
 function pk(pr){pm.style.display='none';if(pend){const m=pend.find(x=>x.pr===pr);pend=null;if(m)execMove(m.f,m.t,m.pr,0)}}
-const botDelay=()=>Math.floor(Math.random()*500)+(trIdx>=0?(trElo<=400?900:(trElo<=1500?1400:1800)):(md===3?900:(md===2?1100:(md===1?1600:(sfElo<=500?1000:(sfElo<=1500?1500:1900))))));
+const botDelay=()=>Math.floor(Math.random()*400)+(trIdx>=0?(trElo<=400?800:(trElo<=1500?1200:1600)):(md===3?900:(md===2?1100:(md===1?1600:(sfElo<=500?1000:(sfElo<=1500?1500:1900))))));
+
+/* ===== ИСПОЛНЕНИЕ ХОДА ===== */
 function execMove(f,t,pr,fromNet){
+  if(pzMode){pzTryMove(f,t,pr);return}
   const wT2=trn==='w',m=gen(curS,wT2,cr,ep,f).find(x=>x.t===t&&(x.pr||'')===(pr||''));if(!m)return;
-  if(!mpMode&&wT2)mvEval.push(Math.max(0,ev(curS)-ev(app(curS,m,cr,ep).s)));
+  if(!mpMode&&wT2&&mySide==='w')mvEval.push(Math.max(0,ev(curS)-ev(app(curS,m,cr,ep).s)));
   hist.push({s:curS,trn,cr,ep,lf,lt,wT,blT,sl:sanList.length,el:mvEval.length});
   const cap=curS[m.t]!=='.'||m.ep,cC=m.ep?curS[m.t+(wT2?8:-8)]:(curS[m.t]!=='.'?curS[m.t]:''),pC=m.pr||curS[m.f],nx=app(curS,m,cr,ep);
-  sanList.push(toSan(curS,m,nx.s,!wT2));pgnBox.textContent=fmtPgn();playSnd(cap);sel=-1;hnt=[];
+  sanList.push(toSan(curS,m,nx.s,!wT2));pgnBox.textContent=fmtPgn();
+  if(cap)playSnd('cap');else if(m.pr)playSnd('prom');else playSnd('move');
+  if(chk(nx.s,!wT2))setTimeout(()=>playSnd('chk'),70);
+  sel=-1;hnt=[];
   if(!fromNet&&mpMode&&conn)conn.send({t:'mv',f:m.f,to:m.t,pr:m.pr||'',wT,blT});
-  animMove(m.f,m.t,pC,cC,()=>{curS=nx.s;cr=nx.c;ep=nx.e;lf=m.f;lt=m.t;trn=wT2?'b':'w';go=1;updClk();updCaps();updEval();draw();if(chkEnd())return;if(mpMode){st.textContent=trn===myCol?(myCol==='w'?tr('wTurn'):tr('bTurn')):tr('oppTurn');return}if(trIdx>=0){if(trElo===0)st.textContent=trn==='w'?tr('trW'):tr('trB');else if(trn==='b'){st.textContent='Stockfish ('+trElo+')'+tr('think');stopT=0;setTimeout(bot,botDelay())}else st.textContent=tr('trW');return}if(trn==='b'){st.textContent=(md===0?'Stockfish':nms[md])+tr('think');stopT=0;setTimeout(bot,botDelay())}});
+  animMove(m.f,m.t,pC,cC,()=>{
+    curS=nx.s;cr=nx.c;ep=nx.e;lf=m.f;lt=m.t;trn=wT2?'b':'w';go=1;
+    updClk();updCaps();updEval();draw();
+    if(chkEnd())return;
+    if(mpMode){st.textContent=trn===myCol?(myCol==='w'?tr('wTurn'):tr('bTurn')):tr('oppTurn');return}
+    if(trIdx>=0){if(trElo===0)st.textContent=trn==='w'?tr('trW'):tr('trB');else if(trn==='b'){st.textContent='Stockfish ('+trElo+')'+tr('think');stopT=0;setTimeout(bot,botDelay())}else st.textContent=tr('trW');return}
+    if(!mpMode&&trIdx<0){
+      if(trn==='b'&&mySide==='w'){st.textContent=(md===0?'Stockfish':nms[md])+tr('think');stopT=0;setTimeout(bot,botDelay())}
+      else if(trn==='w'&&mySide==='b'){st.textContent=tr('wTurn');}
+      else if(trn==='w'){st.textContent=tr('wTurn');}
+      else{st.textContent=tr('wTurn');}
+    }
+  });
 }
+
+/* ===== КОНЕЦ ПАРТИИ ===== */
 function insuff(s){const p=s.replace(/[.Kk]/g,'');return!p||(p.length===1&&'NBnb'.includes(p))||(p.length===2&&p.toLowerCase()==='nn')}
 function chkEnd(){
   const wT2=trn==='w';
   if(insuff(curS)){end=1;clearInterval(bTimer);st.textContent=tr('drawMat');endBtns();showEndModal('d',tr('byDraw'));return 1}
   const ms=gen(curS,wT2,cr,ep),ic=chk(curS,wT2);
-  if(!ms.length){end=1;clearInterval(bTimer);endBtns();if(!ic){st.textContent=tr('pat');showEndModal('d',tr('byDraw'));return 1}if(mpMode||trIdx>=0){st.textContent=wT2?tr('matB'):tr('matW');showEndModal(mpMode?(wT2!==(myCol==='w')?'w':'l'):(wT2?'l':'w'),tr('byMat'));return 1}const n=md===0?'Stockfish':nms[md];st.textContent=wT2?(tr('matLose')+n):tr('matWin');showEndModal(wT2?'l':'w',tr('byMat'));return 1}
+  if(!ms.length){
+    end=1;clearInterval(bTimer);endBtns();
+    if(!ic){st.textContent=tr('pat');showEndModal('d',tr('byDraw'));return 1}
+    if(mpMode||trIdx>=0){st.textContent=wT2?tr('matB'):tr('matW');showEndModal(mpMode?(wT2!==(myCol==='w')?'w':'l'):(wT2?'l':'w'),tr('byMat'));return 1}
+    const n=md===0?'Stockfish':nms[md];st.textContent=wT2?(tr('matLose')+n):tr('matWin');
+    const res=mySide==='w'?(wT2?'l':'w'):(wT2?'w':'l');
+    showEndModal(res,tr('byMat'));return 1;
+  }
   st.textContent=mpMode?(ic?tr('chk'):(trn===myCol?(myCol==='w'?tr('wTurn'):tr('bTurn')):tr('oppTurn'))):(trIdx>=0?(ic?(wT2?tr('chkW'):tr('chkB')):(wT2?tr('trW'):tr('trB'))):(ic?(wT2?tr('chkYou'):tr('chk')):tr('wTurn')));return 0;
 }
+
+/* ===== ОЦЕНКА / МИНИМАКС / БОТ ===== */
 const V={p:100,n:320,b:330,r:500,q:900,k:20000};
-function ev(s){
-  let sc=0;
-  for(let i=0;i<64;i++){
-    const p=s[i];if(p==='.')continue;
-    const w=wS.includes(p),t=p.toLowerCase(),r=i>>3,c=i&7,pr=w?r:7-r;
-    let v=V[t];
-    if(t==='p')v+=(7-pr)*10+(c>1&&c<6?12:0);
-    if(t==='n'||t==='b')v+=(3.5-Math.abs(3.5-c))*6+(3.5-Math.abs(3.5-pr))*6;
-    if(t==='k')v+=(pr>5?15:-10);
-    sc+=w?v:-v;
-  }
-  return sc;
-}
+function ev(s){let sc=0;for(let i=0;i<64;i++){const p=s[i];if(p==='.')continue;const w=wS.includes(p),t=p.toLowerCase(),r=i>>3,c=i&7,pr=w?r:7-r;let v=V[t];if(t==='p')v+=(7-pr)*10+(c>1&&c<6?12:0);if(t==='n'||t==='b')v+=(3.5-Math.abs(3.5-c))*6+(3.5-Math.abs(3.5-pr))*6;if(t==='k')v+=(pr>5?15:-10);sc+=w?v:-v}return sc}
 function mm(s,d,a,bt,w,c,e){
   if(stopT||Date.now()>tDead||!d)return ev(s);
-  const ms=gen(s,w,c,e);
-  if(!ms.length)return chk(s,w)?(w?-99999-d:99999+d):0;
+  const ms=gen(s,w,c,e);if(!ms.length)return chk(s,w)?(w?-99999-d:99999+d):0;
   ms.sort((x,y)=>(s[y.t]!=='.')-(s[x.t]!=='.'));
-  if(w){
-    let mx=-1e9;
-    for(const m of ms){const nx=app(s,m,c,e);mx=Math.max(mx,mm(nx.s,d-1,a,bt,0,nx.c,nx.e));a=Math.max(a,mx);if(bt<=a||Date.now()>tDead)break}
-    return mx;
-  }else{
-    let mn=1e9;
-    for(const m of ms){const nx=app(s,m,c,e);mn=Math.min(mn,mm(nx.s,d-1,a,bt,1,nx.c,nx.e));bt=Math.min(bt,mn);if(bt<=a||Date.now()>tDead)break}
-    return mn;
-  }
+  if(w){let mx=-1e9;for(const m of ms){const nx=app(s,m,c,e);mx=Math.max(mx,mm(nx.s,d-1,a,bt,0,nx.c,nx.e));a=Math.max(a,mx);if(bt<=a||Date.now()>tDead)break}return mx}
+  else{let mn=1e9;for(const m of ms){const nx=app(s,m,c,e);mn=Math.min(mn,mm(nx.s,d-1,a,bt,1,nx.c,nx.e));bt=Math.min(bt,mn);if(bt<=a||Date.now()>tDead)break}return mn}
 }
 function best(s,col,c,e,d){
-  tDead=Date.now()+400;
-  const w=col==='w',ms=gen(s,w,c,e);
-  if(!ms.length)return null;
-  let bm=ms[0],bv=w?-1e9:1e9;
-  ms.sort((x,y)=>(s[y.t]!=='.')-(s[x.t]!=='.'));
+  tDead=Date.now()+400;const w=col==='w',ms=gen(s,w,c,e);if(!ms.length)return null;
+  let bm=ms[0],bv=w?-1e9:1e9;ms.sort((x,y)=>(s[y.t]!=='.')-(s[x.t]!=='.'));
   for(const m of ms){const nx=app(s,m,c,e),v=mm(nx.s,d-1,-1e9,1e9,!w,nx.c,nx.e);if(w?(v>bv):(v<bv)){bv=v;bm=m}if(Date.now()>tDead)break}
   return bm||ms[0];
 }
-function playSnd(cap){
-  try{const ctx=new(window.AudioContext||window.webkitAudioContext)(),o=ctx.createOscillator(),g=ctx.createGain();o.type=cap?'triangle':'sine';o.frequency.value=cap?170:320;g.gain.setValueAtTime(.14,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.09);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.09)}catch(e){}
-}
 function bot(){
   if(end||trn!=='b'||stopT)return;
+  if(!mpMode&&trIdx<0&&mySide!=='w')return;
   const ms=gen(curS,false,cr,ep);if(!ms.length)return;
   let ch=ms[0];
   try{
@@ -674,19 +787,103 @@ function bot(){
   if(!ch)ch=ms[0];
   if(!stopT&&!end)execMove(ch.f,ch.t,ch.pr,0);
 }
+
+/* ===== КНОПКА ВЫЙТИ ===== */
 function onCornerExit(){
-  const inGame = (gameView.style.display!=='none' && gameView.style.display!=='');
+  const inGame=(gameView.style.display!=='none'&&gameView.style.display!=='');
   if(!inGame){exitSite();return}
-  const isBotGame = (!mpMode && md>=0 && trIdx<0);
-  const isOnline  = (mpMode===1);
-  if(!end && (isBotGame||isOnline)){
-    resignGame();
-    endM.style.display='none';
-  }
+  if(pzMode){goHome();return}
+  const isBotGame=(!mpMode&&md>=0&&trIdx<0);
+  const isOnline=(mpMode===1);
+  if(!end&&(isBotGame||isOnline)){resignGame();endM.style.display='none'}
   goHome();
 }
+
+/* ===== ТАКТИЧЕСКИЕ ЗАДАЧИ ===== */
+function openPuzzleList(){
+  fnM.style.display='none';
+  pzList.innerHTML='';
+  PUZZLES.forEach((p,i)=>{
+    const btn=document.createElement('button');
+    btn.className='tr-b';
+    btn.innerHTML=`<span>${p.type?p.name:p.name}</span><span style="color:#81b64c">${p.t==='mate1'?'#1':'#2'}</span>`;
+    btn.onclick=()=>{puzzleListM.style.display='none';startPuzzle(i)};
+    pzList.appendChild(btn);
+  });
+  puzzleListM.style.display='flex';
+}
+function startPuzzle(i){
+  pzIdx=i;pzMode=1;pzSolved=0;pzPendingStep=0;pzBotReply=null;
+  const pz=PUZZLES[i];start=pz.board;curS=start;
+  end=0;stopT=0;sel=-1;hnt=[];hist=[];sanList=[];mvEval=[];
+  cr='';ep=-1;lf=-1;lt=-1;busy=0;
+  trn=pz.side;
+  homeView.style.display='none';gameView.style.display='flex';
+  puzzleBox.style.display='block';puzzleMsg.textContent='';puzzleNextBtn.style.display='none';
+  fit();updHdr();draw();updCaps();updEval();
+  st.textContent=pz.name;
+}
+function findMoveBySan(s,side,san){
+  const ms=gen(s,side==='w',cr,ep);
+  return ms.find(m=>toSan(s,m,app(s,m,cr,ep).s,side!=='w')===san)||null;
+}
+function pzTryMove(f,t,pr){
+  if(pzSolved||busy)return;
+  const pz=PUZZLES[pzIdx];
+  const side=curPzSide();
+  const wT2=side==='w';
+  const all=gen(curS,wT2,cr,ep,f);
+  const chosen=all.find(x=>x.t===t&&(x.pr||'')===(pr||''));
+  if(!chosen)return;
+  const expected=pzPendingStep===0?pz.sol:null;
+  let ok=false;
+  const nx=app(curS,chosen,cr,ep);
+  const san=toSan(curS,chosen,nx.s,wT2);
+  if(expected){ok=(san===expected)||(san.replace(/[+#]/g,'')===expected.replace(/[+#]/g,''));}
+  if(ok){
+    curS=nx.s;cr=nx.c;ep=nx.e;lf=chosen.f;lt=chosen.t;trn=wT2?'b':'w';
+    busy=1;
+    const sq=b.querySelector(`.sq[data-i="${flipSq(chosen.t)}"]`);
+    const fl=(boardFlip()?63-chosen.t:chosen.t);
+    const target=b.querySelector(`.sq[data-i="${fl}"]`);
+    if(target)target.classList.add('pz-good');
+    playSnd('good');
+    setTimeout(()=>{if(target)target.classList.remove('pz-good')},900);
+    draw();
+    setTimeout(()=>{
+      busy=0;
+      const isMate=chk(nx.s,!wT2)&&gen(nx.s,!wT2,nx.c,nx.e).length===0;
+      if(pz.t==='mate1'||isMate){
+        pzSolved=1;puzzleMsg.textContent=tr('pzSolved');puzzleMsg.style.color='#81b64c';puzzleNextBtn.style.display='inline-block';
+      } else {
+        puzzleMsg.textContent='Хороший ход! Ждём соперника...';puzzleMsg.style.color='#ffd166';
+        setTimeout(()=>{
+          const pzSide=curPzSide();
+          const wB=trn==='w';
+          const bm=best(curS,trn,cr,ep,1);
+          if(bm){const bx=app(curS,bm,cr,ep);curS=bx.s;cr=bx.c;ep=bx.e;lf=bm.f;lt=bm.t;trn=wB?'b':'w';draw();playSnd('move');
+            setTimeout(()=>{
+              puzzleMsg.textContent='Ваш ход!';puzzleMsg.style.color='#ccc';
+            },400);
+          } else {
+            pzSolved=1;puzzleMsg.textContent=tr('pzSolved');puzzleMsg.style.color='#81b64c';puzzleNextBtn.style.display='inline-block';
+          }
+        },500);
+      }
+    },250);
+  } else {
+    playSnd('bad');
+    const fl=(boardFlip()?63:t);
+    const target=b.querySelector(`.sq[data-i="${fl}"]`);
+    if(target){target.classList.add('pz-bad');setTimeout(()=>target.classList.remove('pz-bad'),1200)}
+    puzzleMsg.textContent=tr('pzWrong');puzzleMsg.style.color='#ff6b6b';
+  }
+}
+function flipSq(i){return i}
+
+/* ===== ОБРАБОТЧИКИ ===== */
 document.addEventListener('click',function(e){
-  const t=e.target.closest('button,[id^="bot"],[id^="t"],[id^="mt"],[id^="trIt"],#sfRow,#sugLink,#avPickBtn,#avDelBtn,#avPermYes,#avPermNo,[data-sf],[data-trelo],[data-pr]');
+  const t=e.target.closest('button,[id^="bot"],[id^="t"],[id^="mt"],[id^="trIt"],#sfRow,#sugLink,#avPickBtn,#avDelBtn,#avPermYes,#avPermNo,#colW,#colB,#colR,[data-sf],[data-trelo],[data-pr]');
   if(!t)return;
   if(t.dataset.sf){pSf(+t.dataset.sf,t);return}
   if(t.dataset.trelo){pTrElo(+t.dataset.trelo,t);return}
@@ -702,6 +899,9 @@ document.addEventListener('click',function(e){
   else if(id==='bot2')pB(2);
   else if(id==='bot3')pB(3);
   else if(id==='playBtn')startGame();
+  else if(id==='colW')setColorPref('w');
+  else if(id==='colR')setColorPref('r');
+  else if(id==='colB')setColorPref('b');
   else if(id==='emo1')sendChat('👋');
   else if(id==='emo2')sendChat('🔥');
   else if(id==='emo3')sendChat('GG!');
@@ -717,12 +917,16 @@ document.addEventListener('click',function(e){
   else if(id==='abCls')abM.style.display='none';
   else if(id==='trGoBtn'){trStep1.style.display='none';trStep2.style.display='block'}
   else if(id==='mpGoBtn')openMp();
+  else if(id==='pzGoBtn')openPuzzleList();
+  else if(id==='pzCls')puzzleListM.style.display='none';
+  else if(id==='puzzleNextBtn'){puzzleNextBtn.style.display='none';if(pzIdx+1<PUZZLES.length)startPuzzle(pzIdx+1);else openPuzzleList()}
   else if(id==='mpCreateBtn')createRoom();
   else if(id==='mpCopyBtn')copyCode();
   else if(id==='mpJoinBtn')joinRoom();
   else if(id==='sugLink')sugMail.style.display='block';
   else if(id==='fnCls')fnM.style.display='none';
   else if(id==='openProfBtn')openProf();
+  else if(id==='sndBtn')toggleSnd();
   else if(id==='lgRu')setLng('ru');
   else if(id==='lgEn')setLng('en');
   else if(id==='lgEs')setLng('es');
@@ -745,6 +949,8 @@ function setTh(i){thIdx=i;document.documentElement.style.setProperty('--lt',THEM
 if(chatIn)chatIn.onkeydown=e=>{if(e.key==='Enter')sendChat()};
 setTh(thIdx);
 if(lng!=='ru'&&lng!=='en'&&lng!=='es')lng='ru';
+setColorPref(myColorPref);
+updateSndBtn();
 renderAvBig();
 updUI();
 </script>
